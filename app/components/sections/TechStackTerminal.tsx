@@ -240,12 +240,9 @@ export default function TechStackTerminal({ index = "05" }: { index?: string }) 
                       </div>
                       <ul className="space-y-3">
                         {category.items.map((item) => (
-                          <li key={item.name} className="flex items-center justify-between gap-x-3">
-                            <span className="flex items-center gap-2 text-bone/90">
-                              <item.icon className="h-3.5 w-3.5 text-smoke" />
-                              {item.name}
-                            </span>
-                            <span className="text-[11px] text-ember">{item.level}</span>
+                          <li key={item.name} className="flex items-center gap-2 text-bone/90">
+                            <item.icon className="h-3.5 w-3.5 text-smoke" />
+                            {item.name}
                           </li>
                         ))}
                       </ul>
