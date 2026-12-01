@@ -1,6 +1,7 @@
 import { CodeXml, Layers3, Smartphone } from "lucide-react";
 import SkillsCircuit from "@/app/components/sections/SkillsCircuit";
 import TechStackTerminal from "@/app/components/sections/TechStackTerminal";
+import CertificationsBadges from "@/app/components/sections/CertificationsBadges";
 import FinalCTA from "@/app/components/sections/FinalCTA";
 import PageHero from "@/app/components/ui/PageHero";
 import { FadeIn } from "@/app/components/ui/Reveal";
@@ -78,6 +79,7 @@ export default function CompetencesPage() {
       <div className="space-y-2 sm:space-y-4">
         <SkillsCircuit index="02" />
         <TechStackTerminal index="03" />
+        <CertificationsBadges index="04" />
       </div>
       <div className="h-20 sm:h-28" />
       <FinalCTA />

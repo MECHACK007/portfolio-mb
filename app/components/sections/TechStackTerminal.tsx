@@ -82,7 +82,6 @@ const stackCategories: StackCategory[] = [
   },
 ];
 
-const LEVEL_FILL: Record<string, number> = { Débutant: 0.38, Moyen: 0.66, Avancé: 0.9 };
 const FULL_COMMAND = "rosca --show-stack --format json";
 const totalTools = stackCategories.reduce((sum, category) => sum + category.items.length, 0);
 
@@ -241,24 +240,12 @@ export default function TechStackTerminal({ index = "05" }: { index?: string }) 
                       </div>
                       <ul className="space-y-3">
                         {category.items.map((item) => (
-                          <li key={item.name} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5">
+                          <li key={item.name} className="flex items-center justify-between gap-x-3">
                             <span className="flex items-center gap-2 text-bone/90">
                               <item.icon className="h-3.5 w-3.5 text-smoke" />
                               {item.name}
                             </span>
                             <span className="text-[11px] text-ember">{item.level}</span>
-                            <span className="col-span-2 h-[3px] overflow-hidden rounded-full bg-bone/10">
-                              <motion.span
-                                className="block h-full origin-left rounded-full bg-linear-to-r from-ember-deep to-ember"
-                                variants={{
-                                  hidden: { scaleX: 0 },
-                                  show: {
-                                    scaleX: LEVEL_FILL[item.level] ?? 0.5,
-                                    transition: { duration: 1.2, ease: EASE_EXPO, delay: 0.15 },
-                                  },
-                                }}
-                              />
-                            </span>
                           </li>
                         ))}
                       </ul>
