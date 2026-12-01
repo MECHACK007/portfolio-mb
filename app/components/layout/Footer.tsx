@@ -14,6 +14,7 @@ const links = [
   { href: "/", label: "Accueil" },
   { href: "/competences", label: "Stack & Compétences" },
   { href: "/portfolio", label: "Réalisations" },
+  { href: "/certificats", label: "Certificats & Badges" },
   { href: "/temoignage", label: "Témoignages" },
   { href: "/contact", label: "Contact" },
 ];
