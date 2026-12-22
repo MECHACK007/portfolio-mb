@@ -1,7 +1,21 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const LOGO_CID = "logo-mb";
+
+/** Logo joint à l'email (PNG : le WebP n'est pas lu partout). Sans lui, l'email part quand même. */
+async function readLogo() {
+  try {
+    return await readFile(path.join(process.cwd(), "public/images/logo-mb-email.png"), "base64");
+  } catch (err) {
+    console.error("Logo de l'email introuvable:", err);
+    return null;
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -59,12 +73,16 @@ export async function POST(request: Request) {
     }
 
     const resend = new Resend(apiKey);
+    const logo = await readLogo();
 
     const { data, error } = await resend.emails.send({
       from: `Portfolio Rosca <${fromEmail}>`,
       to: [toEmail],
       replyTo: email,
       subject: subject ? `[Contact Portfolio] ${subject}` : `Nouveau message de ${name}`,
+      attachments: logo
+        ? [{ filename: "logo-mb.png", content: logo, contentType: "image/png", contentId: LOGO_CID }]
+        : undefined,
       html: `
         <!DOCTYPE html>
         <html>
@@ -75,6 +93,7 @@ export async function POST(request: Request) {
           <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f5; margin: 0; padding: 20px;">
             <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; padding: 32px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); border: 1px solid #e4e4e7;">
               <div style="border-bottom: 2px solid #11596A; padding-bottom: 16px; margin-bottom: 24px;">
+                ${logo ? `<img src="cid:${LOGO_CID}" alt="Logo Rosca MB" width="120" style="display: block; width: 120px; height: auto; border: 0; margin-bottom: 20px;">` : ""}
                 <h1 style="color: #18181b; font-size: 22px; font-weight: 800; margin: 0;">Nouveau message de contact</h1>
                 <p style="color: #71717a; font-size: 14px; margin-top: 4px; margin-bottom: 0;">Envoyé depuis le portfolio web</p>
               </div>
