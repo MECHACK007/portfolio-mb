@@ -117,9 +117,9 @@ portfolio-mb/
    * Filtrage des projets par catégories.
    * Fiche détaillée par projet comprenant : problématique, solution apportée, stack technique utilisée, captures d'écran et lien direct vers le projet/code.
 
-3. **Formulaire de Contact Automatisé (`/contact`)** :
-   * Validation en temps réel côté client avec `react-hook-form` et `zod`.
-   * Envoi instantané d'un email HTML formaté à Rosca via l'API Resend.
+3. **Message de Contact (`/contact`)** :
+   * Le visiteur complète un message (nom, type de besoin, idée) avec aperçu en direct.
+   * Le bouton ouvre WhatsApp avec le texte déjà rédigé ; aucune adresse email n'est demandée ni affichée.
 
 ---
 
@@ -140,7 +140,7 @@ Deux systèmes complémentaires assurent une expérience visuelle mémorable :
 
 ## 6. SYSTÈME DE CONTACT & RESEND EMAIL
 
-L'envoi des messages s'effectue via l'API Next.js `/api/contact` connectée au service **Resend**.
+La page `/contact` passe par WhatsApp (`app/components/contact/ContactForm.tsx`). La route `/api/contact`, connectée au service **Resend**, est conservée mais n'est plus appelée par le site.
 
 * **Route API** : `app/api/contact/route.ts`
 * **Sécurité & Validation** : Vérification du format email et des champs obligatoires.

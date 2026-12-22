@@ -181,9 +181,11 @@ export default function Header() {
               exit={{ opacity: 0 }}
               className="relative mt-10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-smoke"
             >
-              <a href={`mailto:${CONTACT_EMAIL}`} className="normal-case tracking-normal text-bone">
-                {CONTACT_EMAIL}
-              </a>
+              {pathname !== "/contact" && (
+                <a href={`mailto:${CONTACT_EMAIL}`} className="normal-case tracking-normal text-bone">
+                  {CONTACT_EMAIL}
+                </a>
+              )}
               <span>Brazzaville — {time}</span>
             </motion.div>
           </motion.div>

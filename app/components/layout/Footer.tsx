@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { useRef, type ReactNode } from "react";
@@ -28,6 +29,7 @@ const socials = [
 
 export default function Footer() {
   const time = useLocalTime();
+  const pathname = usePathname();
   const lenisRef = useLenis();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
@@ -55,15 +57,17 @@ export default function Footer() {
               Développeur Fullstack en Next.js, React, APIs REST et Flutter mobile. Disponible pour des missions
               freelance et des collaborations en consultance.
             </p>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="group mt-10 inline-flex max-w-full items-center gap-4 font-display text-lg font-semibold tracking-tight sm:text-3xl"
-            >
-              <span className="link-underline truncate">{CONTACT_EMAIL}</span>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ember text-ink transition-transform duration-500 group-hover:rotate-45">
-                <ArrowUpRight className="h-5 w-5" />
-              </span>
-            </a>
+            {pathname !== "/contact" && (
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="group mt-10 inline-flex max-w-full items-center gap-4 font-display text-lg font-semibold tracking-tight sm:text-3xl"
+              >
+                <span className="link-underline truncate">{CONTACT_EMAIL}</span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ember text-ink transition-transform duration-500 group-hover:rotate-45">
+                  <ArrowUpRight className="h-5 w-5" />
+                </span>
+              </a>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-6 lg:pl-12">

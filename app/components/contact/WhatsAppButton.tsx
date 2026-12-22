@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useIntroReady, useMediaQuery } from "@/app/components/ui/hooks";
 import { whatsappUrl } from "@/app/lib/contact";
@@ -9,10 +10,14 @@ import { whatsappUrl } from "@/app/lib/contact";
 const DEFAULT_MESSAGE = "Bonjour, je vous contacte depuis votre portfolio.";
 
 export default function WhatsAppButton() {
+  const pathname = usePathname();
   const ready = useIntroReady();
   const isDesktop = useMediaQuery("(hover: hover) and (pointer: fine)");
   const prefersReducedMotion = useReducedMotion();
   const [showTooltip, setShowTooltip] = useState(false);
+
+  // La page contact envoie déjà vers WhatsApp : la bulle y recouvrirait le bouton d'envoi.
+  if (pathname === "/contact") return null;
 
   return (
     <motion.div
