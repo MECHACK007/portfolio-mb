@@ -74,7 +74,7 @@ export async function POST(request: Request) {
           </head>
           <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f5; margin: 0; padding: 20px;">
             <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; padding: 32px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); border: 1px solid #e4e4e7;">
-              <div style="border-bottom: 2px solid #D9491F; padding-bottom: 16px; margin-bottom: 24px;">
+              <div style="border-bottom: 2px solid #11596A; padding-bottom: 16px; margin-bottom: 24px;">
                 <h1 style="color: #18181b; font-size: 22px; font-weight: 800; margin: 0;">Nouveau message de contact</h1>
                 <p style="color: #71717a; font-size: 14px; margin-top: 4px; margin-bottom: 0;">Envoyé depuis le portfolio web</p>
               </div>
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
 
               <div style="margin-bottom: 16px;">
                 <strong style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">Email</strong>
-                <a href="mailto:${email}" style="color: #D9491F; font-size: 16px; text-decoration: none; font-weight: 500;">${email}</a>
+                <a href="mailto:${email}" style="color: #11596A; font-size: 16px; text-decoration: none; font-weight: 500;">${email}</a>
               </div>
 
               ${
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
 
               <div style="margin-top: 24px;">
                 <strong style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;">Message</strong>
-                <div style="background-color: #fafafa; border: 1px solid #e4e4e7; border-left: 4px solid #D9491F; border-radius: 8px; padding: 16px; color: #27272a; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${message}</div>
+                <div style="background-color: #fafafa; border: 1px solid #e4e4e7; border-left: 4px solid #11596A; border-radius: 8px; padding: 16px; color: #27272a; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${message}</div>
               </div>
 
               <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #f4f4f5; text-align: center; font-size: 12px; color: #a1a1aa;">

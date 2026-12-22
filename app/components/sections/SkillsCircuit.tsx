@@ -1,40 +1,36 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
 import { ArrowUpRight, Bot, CodeXml, Plug, Smartphone, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/app/lib/cn";
-import { EASE_EXPO, FadeIn, RevealLines } from "@/app/components/ui/Reveal";
+import { FadeIn, RevealLines } from "@/app/components/ui/Reveal";
 import SectionLabel from "@/app/components/ui/SectionLabel";
 
 type Domain = {
   id: string;
-  idx: string;
   icon: LucideIcon;
   title: string;
   subtitle: string;
   desc: string;
-  metrics: { score: string; label: string };
   techs: { name: string; tag: string }[];
   highlights: string[];
 };
 
-const domains: Domain[] = [
+export const domains: Domain[] = [
   {
     id: "web",
-    idx: "01",
     icon: CodeXml,
     title: "Frontend Web Modern",
     subtitle: "Web Application & SSR High Performance",
     desc: "Conception de Web Apps sur-mesure ultra réactives, optimisées SEO, avec des temps de chargement éclair et une expérience utilisateur sans couture.",
-    metrics: { score: "99/100", label: "Lighthouse Performance" },
     techs: [
       { name: "Next.js 16", tag: "App Router" },
       { name: "React 19", tag: "Server Components" },
       { name: "TypeScript", tag: "Type Safe" },
       { name: "Tailwind CSS v4", tag: "Styling" },
       { name: "JavaScript", tag: "ES6+" },
-      { name: "PHP", tag: "Backend Web" },
+      { name: "Figma", tag: "UI Design" },
     ],
     highlights: [
       "Architecture Clean Code & composants réutilisables",
@@ -44,12 +40,10 @@ const domains: Domain[] = [
   },
   {
     id: "mobile",
-    idx: "02",
     icon: Smartphone,
     title: "Développement Mobile Cross-Platform",
     subtitle: "Applications iOS & Android Natives",
     desc: "Création d'applications mobiles fluides avec intégration directe de passerelles de paiement locales (Mobile Money) et notifications push en temps réel.",
-    metrics: { score: "60 FPS", label: "Fluidité Animations" },
     techs: [
       { name: "Flutter", tag: "Cross-Platform" },
       { name: "Dart", tag: "Core Language" },
@@ -65,18 +59,17 @@ const domains: Domain[] = [
   },
   {
     id: "backend",
-    idx: "03",
     icon: Plug,
     title: "Backend & Architectures API",
     subtitle: "Microservices, REST & Datastores",
     desc: "Architectures serveurs robustes et scalables, capables de traiter des milliers de requêtes simultanées avec authentification sécurisée.",
-    metrics: { score: "< 50ms", label: "Temps de Réponse API" },
     techs: [
       { name: "Node.js", tag: "Runtime" },
       { name: "Express.js", tag: "API Framework" },
-      { name: "Laravel", tag: "PHP Framework" },
+      { name: "PHP", tag: "Backend Web" },
       { name: "MySQL", tag: "SQL Relational" },
       { name: "PostgreSQL", tag: "SQL Advanced" },
+      { name: "Supabase", tag: "Auth & Database" },
       { name: "Docker", tag: "Containers" },
     ],
     highlights: [
@@ -87,17 +80,16 @@ const domains: Domain[] = [
   },
   {
     id: "ai",
-    idx: "04",
     icon: Bot,
     title: "IA, Prompting & Automation",
     subtitle: "Workflows Intelligents & Modèles Génératifs",
     desc: "Intégration de modèles de langage avancés (OpenAI / Claude) dans vos outils métier pour automatiser les tâches répétitives et booster la productivité.",
-    metrics: { score: "10x", label: "Productivité Boostée" },
     techs: [
       { name: "OpenAI API", tag: "GPT-4o Integration" },
       { name: "Prompt IA", tag: "Engineering" },
       { name: "Automation", tag: "Scripts & Bots" },
-      { name: "Claude API", tag: "Anthropic" },
+      { name: "Claude", tag: "Anthropic" },
+      { name: "Agentic AI", tag: "Autonomous Agents" },
       { name: "JSON Structured", tag: "Parsed Outputs" },
     ],
     highlights: [
@@ -108,159 +100,114 @@ const domains: Domain[] = [
   },
 ];
 
+/** Logo colors, one per panel. */
+const tones = ["bg-rust text-bone", "bg-ember text-ink", "bg-ink-3 text-bone", "bg-ink text-bone"];
+
 export default function SkillsCircuit({ index = "02" }: { index?: string }) {
-  const [selectedDomain, setSelectedDomain] = useState<string>("web");
-  const current = domains.find((d) => d.id === selectedDomain) ?? domains[0];
+  const [active, setActive] = useState<string>(domains[0].id);
 
   return (
-    <section className="relative mx-2 overflow-clip rounded-[2rem] bg-bone py-24 text-ink sm:mx-4 sm:rounded-[3rem] sm:py-32">
+    <section className="relative mx-2 overflow-clip rounded-[2rem] bg-bone py-20 text-ink sm:mx-4 sm:rounded-[3rem] sm:py-28">
       <div className="container-x">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <SectionLabel index={index} tone="light">
-              Écosystème &amp; Expertise Technologique
-            </SectionLabel>
-            <RevealLines
-              as="h2"
-              className="mt-8 text-[clamp(2.4rem,6vw,6rem)] font-bold leading-[0.9] tracking-[-0.05em]"
-              lines={[
-                "Domaines de",
-                <span key="accent">
-                  <span className="pr-[0.14em] font-serif font-normal italic tracking-[-0.02em] text-rust">maîtrise</span> &amp; impact
-                </span>,
-              ]}
+        <SectionLabel index={index} tone="light">
+          Mes domaines
+        </SectionLabel>
+        <div className="mt-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+          <RevealLines
+            as="h2"
+            className="text-[clamp(2.4rem,6vw,6rem)] font-bold leading-[0.9] tracking-[-0.05em]"
+            lines={[
+              "Domaines de",
+              <span key="accent">
+                <span className="pr-[0.14em] font-serif font-normal italic tracking-[-0.02em] text-rust">maîtrise</span> &amp; impact
+              </span>,
+            ]}
+          />
+          <Link href="/competences" className="group flex items-center gap-2 pb-2 text-lg font-semibold">
+            <span className="link-underline pb-0.5">Voir tous mes outils</span>
+            <ArrowUpRight className="h-5 w-5 transition-transform duration-500 group-hover:rotate-45" />
+          </Link>
+        </div>
+
+        {/* Row of panels on desktop, stacked accordion on small screens. */}
+        <FadeIn className="mt-12 flex flex-col gap-2 lg:h-[32rem] lg:flex-row lg:gap-3">
+          {domains.map((domain, i) => (
+            <DomainPanel
+              key={domain.id}
+              domain={domain}
+              tone={tones[i % tones.length]}
+              open={domain.id === active}
+              onOpen={() => setActive(domain.id)}
             />
-          </div>
-          <FadeIn className="text-lg leading-relaxed text-stone lg:col-span-4">
-            Une ingénierie logicielle complète pour concrétiser des idées ambitieuses avec performance et élégance.
-          </FadeIn>
-        </div>
-
-        <div className="mt-16 grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
-            {domains.map((domain) => {
-              const active = domain.id === selectedDomain;
-              return (
-                <div key={domain.id} className="border-t border-ink/15 last:border-b">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDomain(domain.id)}
-                    aria-expanded={active}
-                    className="group flex w-full items-center gap-4 py-6 text-left sm:gap-8 sm:py-8"
-                  >
-                    <span className={cn("font-mono text-xs transition-colors", active ? "text-rust" : "text-stone")}>
-                      {domain.idx}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          "block font-display text-[clamp(1.6rem,3.4vw,3.3rem)] font-bold leading-[0.95] tracking-[-0.045em] transition-all duration-500 ease-expo",
-                          active ? "text-ink" : "text-ink/35 group-hover:translate-x-2 group-hover:text-ink/70"
-                        )}
-                      >
-                        {domain.title}
-                      </span>
-                      <span className="mt-2 block text-sm text-stone">{domain.subtitle}</span>
-                    </span>
-                    <span
-                      className={cn(
-                        "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ease-expo",
-                        active ? "rotate-45 border-ink bg-ink text-bone" : "border-ink/20 group-hover:border-ink"
-                      )}
-                    >
-                      <ArrowUpRight className="h-5 w-5" />
-                    </span>
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {active && (
-                      <motion.div
-                        key="panel"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.6, ease: EASE_EXPO }}
-                        className="overflow-hidden lg:hidden"
-                      >
-                        <div className="pb-8">
-                          <DomainPanel domain={domain} />
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-28">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={current.id}
-                  initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -20, filter: "blur(8px)" }}
-                  transition={{ duration: 0.5, ease: EASE_EXPO }}
-                >
-                  <DomainPanel domain={current} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-        </div>
+          ))}
+        </FadeIn>
       </div>
     </section>
   );
 }
 
-function DomainPanel({ domain }: { domain: Domain }) {
+type PanelProps = { domain: Domain; tone: string; open: boolean; onOpen: () => void };
+
+function DomainPanel({ domain, tone, open, onOpen }: PanelProps) {
   const Icon = domain.icon;
+  const contentId = `domaine-${domain.id}`;
+
   return (
-    <div className="relative overflow-hidden rounded-[1.75rem] bg-ink p-7 text-bone sm:p-9">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-ember/30 blur-[90px]" />
-
-      <div className="relative flex items-center justify-between">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ember text-ink">
-          <Icon className="h-6 w-6" />
-        </span>
-        <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-smoke">Domaine {domain.idx}</span>
-      </div>
-
-      <div className="relative mt-10">
-        <p className="font-display text-[clamp(3.4rem,5.6vw,5.4rem)] font-bold leading-[0.85] tracking-[-0.06em] text-ember">
-          {domain.metrics.score}
-        </p>
-        <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.22em] text-smoke">{domain.metrics.label}</p>
-      </div>
-
-      <p className="relative mt-8 leading-relaxed text-bone/80">{domain.desc}</p>
-
-      <ul className="relative mt-6 space-y-2.5">
-        {domain.highlights.map((item) => (
-          <li key={item} className="flex gap-3 text-sm text-bone/90">
-            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ember" />
-            {item}
-          </li>
-        ))}
-      </ul>
-
-      <div className="relative mt-8 flex flex-wrap gap-2 border-t border-bone/10 pt-6">
-        {domain.techs.map((tech) => (
-          <span key={tech.name} className="rounded-full border border-bone/15 px-3 py-1.5 text-xs">
-            <span className="text-bone">{tech.name}</span>
-            <span className="ml-1.5 text-smoke">{tech.tag}</span>
+    <article
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1024px)").matches) onOpen();
+      }}
+      className={cn(
+        "relative overflow-hidden rounded-[1.5rem] transition-[flex-grow] duration-700 ease-expo lg:min-w-0 lg:basis-0 lg:rounded-[2rem]",
+        tone,
+        open ? "lg:grow-[7]" : "lg:grow"
+      )}
+    >
+      <h3 className="lg:absolute lg:inset-0">
+        <button
+          type="button"
+          onClick={onOpen}
+          onFocus={onOpen}
+          aria-expanded={open}
+          aria-controls={contentId}
+          className="flex w-full items-center gap-4 p-5 text-left lg:h-full lg:flex-col lg:items-start lg:justify-between lg:p-8"
+        >
+          <Icon className="h-8 w-8 shrink-0 lg:h-10 lg:w-10" strokeWidth={1.4} aria-hidden="true" />
+          <span
+            className={cn(
+              "font-display text-xl font-bold leading-tight tracking-[-0.035em] transition-opacity duration-300 lg:rotate-180 lg:whitespace-nowrap lg:text-2xl lg:[writing-mode:vertical-rl]",
+              open && "lg:opacity-0"
+            )}
+          >
+            {domain.title}
           </span>
-        ))}
-      </div>
+        </button>
+      </h3>
 
-      <div className="relative mt-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-smoke">
-        <span className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          Production Ready
-        </span>
-        <span>v2026.1</span>
+      {/* Fixed width on desktop so the text never reflows while the panel opens. */}
+      <div
+        id={contentId}
+        inert={!open}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-500 ease-expo lg:pointer-events-none lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[36rem] xl:w-[50rem]",
+          open ? "grid-rows-[1fr] opacity-100 lg:delay-200" : "grid-rows-[0fr] opacity-0 lg:duration-150"
+        )}
+      >
+        <div className="min-h-0 overflow-hidden lg:flex lg:flex-col lg:justify-end lg:p-8 lg:pt-24">
+          <div className="px-5 pb-7 lg:p-0">
+            <p
+              aria-hidden="true"
+              className="hidden font-display text-[clamp(3rem,4.9vw,5rem)] font-bold leading-[0.9] tracking-[-0.05em] lg:block"
+            >
+              {domain.title}
+            </p>
+            <p className="max-w-2xl text-lg leading-relaxed lg:mt-6">{domain.desc}</p>
+            <p className="mt-6 border-t border-current/25 pt-5 font-semibold leading-relaxed">
+              {domain.techs.map((tech) => tech.name).join(", ")}
+            </p>
+          </div>
+        </div>
       </div>
-    </div>
+    </article>
   );
 }

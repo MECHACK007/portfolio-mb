@@ -24,7 +24,7 @@ export default function SkillsOrbit() {
 
         {/* Avatar central */}
         <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
-          <div className="flex h-32 w-32 items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#7a2410] shadow-lg shadow-accent/30">
+          <div className="flex h-32 w-32 items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#0d4350] shadow-lg shadow-accent/30">
             <UserCog className="h-14 w-14 text-white" />
           </div>
           <p className="mt-4 font-semibold text-text">Rosca</p>

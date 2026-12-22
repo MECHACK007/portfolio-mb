@@ -1,7 +1,7 @@
 export default function GradientSeparator() {
   return (
     <section className="relative w-full overflow-hidden bg-transparent">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top,rgba(249,115,22,0.12),transparent_40%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.06),transparent_40%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top,rgba(227,154,59,0.12),transparent_40%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.06),transparent_40%)]" />
       <div className="relative h-32 w-full">
         <svg
           className="absolute inset-0 h-full w-full"
@@ -11,9 +11,9 @@ export default function GradientSeparator() {
         >
           <defs>
             <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="rgba(217,73,31,0.18)" />
-              <stop offset="50%" stopColor="rgba(217,73,31,0.08)" />
-              <stop offset="100%" stopColor="rgba(217,73,31,0.16)" />
+              <stop offset="0%" stopColor="rgba(17,89,106,0.18)" />
+              <stop offset="50%" stopColor="rgba(17,89,106,0.08)" />
+              <stop offset="100%" stopColor="rgba(17,89,106,0.16)" />
             </linearGradient>
           </defs>
           <path

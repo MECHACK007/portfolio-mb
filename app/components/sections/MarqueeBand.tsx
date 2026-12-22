@@ -2,7 +2,7 @@
 
 import VelocityMarquee from "@/app/components/ui/Marquee";
 
-const technologies = ["React", "Next.js", "Flutter", "Laravel", "Node.js", "TypeScript", "APIs REST", "Agents IA"];
+const technologies = ["React", "Next.js", "Flutter", "PHP", "Supabase", "Node.js", "TypeScript", "Figma", "APIs REST", "Claude", "Agentic AI"];
 const services = ["Conception", "Développement", "Mobile", "Intégration IA", "Déploiement"];
 
 function Spark({ className }: { className?: string }) {
@@ -21,7 +21,7 @@ export default function MarqueeBand() {
           {services.map((item) => (
             <span
               key={item}
-              className="text-outline flex items-center font-display text-[clamp(2rem,5vw,4.8rem)] font-bold uppercase leading-none tracking-[-0.03em] [--stroke-color:rgba(242,237,228,0.35)] [--stroke-width:1px]"
+              className="text-outline flex items-center font-display text-[clamp(2rem,5vw,4.8rem)] font-bold uppercase leading-none tracking-[-0.03em] [--stroke-color:rgba(241,241,234,0.35)] [--stroke-width:1px]"
             >
               {item}
               <Spark className="mx-8 h-[0.45em] w-[0.45em] shrink-0 text-bone/25 sm:mx-12" />
@@ -30,7 +30,7 @@ export default function MarqueeBand() {
         </VelocityMarquee>
       </div>
 
-      <div className="-rotate-[2.5deg] scale-110 bg-ember py-4 text-ink shadow-[0_30px_80px_-20px_rgba(255,90,31,0.45)] sm:py-6">
+      <div className="-rotate-[2.5deg] scale-110 bg-ember py-4 text-ink shadow-[0_30px_80px_-20px_rgba(227,154,59,0.45)] sm:py-6">
         <VelocityMarquee baseVelocity={-4}>
           {technologies.map((item) => (
             <span

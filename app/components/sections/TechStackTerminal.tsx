@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import {
   Atom,
+  Bot,
   Check,
   Cloud,
   CodeXml,
@@ -14,6 +15,7 @@ import {
   Flame,
   GitBranch,
   Package,
+  PenTool,
   RotateCcw,
   Send,
   Server,
@@ -31,7 +33,7 @@ type StackCategory = {
   id: string;
   name: string;
   icon: LucideIcon;
-  items: { name: string; level: string; icon: LucideIcon }[];
+  items: { name: string; icon: LucideIcon }[];
 };
 
 const stackCategories: StackCategory[] = [
@@ -40,11 +42,11 @@ const stackCategories: StackCategory[] = [
     name: "Frontend Web",
     icon: CodeXml,
     items: [
-      { name: "React 19", level: "Moyen", icon: Atom },
-      { name: "JavaScript", level: "Débutant", icon: CodeXml },
-      { name: "TypeScript", level: "Débutant", icon: FileCode },
-      { name: "Tailwind CSS v4", level: "Moyen", icon: Feather },
-      { name: "Framer Motion", level: "Moyen", icon: Sparkles },
+      { name: "React 19", icon: Atom },
+      { name: "JavaScript", icon: CodeXml },
+      { name: "TypeScript", icon: FileCode },
+      { name: "Tailwind CSS v4", icon: Feather },
+      { name: "Framer Motion", icon: Sparkles },
     ],
   },
   {
@@ -52,8 +54,8 @@ const stackCategories: StackCategory[] = [
     name: "Mobile & Cross-Platform",
     icon: Smartphone,
     items: [
-      { name: "Flutter & Dart", level: "Moyen", icon: Smartphone },
-      { name: "Firebase", level: "Débutant", icon: Flame },
+      { name: "Flutter & Dart", icon: Smartphone },
+      { name: "Firebase", icon: Flame },
     ],
   },
   {
@@ -61,12 +63,12 @@ const stackCategories: StackCategory[] = [
     name: "Backend & Cloud",
     icon: Server,
     items: [
-      { name: "Node.js & Express", level: "Moyen", icon: CodeXml },
-      { name: "REST APIs", level: "Moyen", icon: RotateCcw },
-      { name: "Laravel", level: "Moyen", icon: CodeXml },
-      { name: "PHP", level: "Moyen", icon: CodeXml },
-      { name: "MySQL & PostgreSQL", level: "Moyen", icon: Database },
-      { name: "Docker", level: "Moyen", icon: Package },
+      { name: "Node.js & Express", icon: CodeXml },
+      { name: "REST APIs", icon: RotateCcw },
+      { name: "PHP", icon: CodeXml },
+      { name: "MySQL & PostgreSQL", icon: Database },
+      { name: "Supabase", icon: Database },
+      { name: "Docker", icon: Package },
     ],
   },
   {
@@ -74,15 +76,17 @@ const stackCategories: StackCategory[] = [
     name: "IA & Tools",
     icon: Wrench,
     items: [
-      { name: "OpenAI API & Agents", level: "Moyen", icon: Cpu },
-      { name: "Git & GitHub", level: "Moyen", icon: GitBranch },
-      { name: "Vercel & Cloud", level: "Débutant", icon: Cloud },
-      { name: "Postman", level: "Moyen", icon: Send },
+      { name: "OpenAI API & Agents", icon: Cpu },
+      { name: "Claude", icon: Sparkles },
+      { name: "Agentic AI", icon: Bot },
+      { name: "Figma", icon: PenTool },
+      { name: "Git & GitHub", icon: GitBranch },
+      { name: "Vercel & Cloud", icon: Cloud },
+      { name: "Postman", icon: Send },
     ],
   },
 ];
 
-const LEVEL_FILL: Record<string, number> = { Débutant: 0.38, Moyen: 0.66, Avancé: 0.9 };
 const FULL_COMMAND = "rosca --show-stack --format json";
 const totalTools = stackCategories.reduce((sum, category) => sum + category.items.length, 0);
 
@@ -189,7 +193,7 @@ export default function TechStackTerminal({ index = "05" }: { index?: string }) 
         </div>
 
         <FadeIn className="lg:col-span-8">
-          <div className="overflow-hidden rounded-[1.5rem] bg-ink text-bone shadow-[0_50px_120px_-40px_rgba(11,11,12,0.6)]">
+          <div className="overflow-hidden rounded-[1.5rem] bg-ink text-bone shadow-[0_50px_120px_-40px_rgba(6,24,29,0.6)]">
             <div className="flex items-center justify-between border-b border-bone/10 bg-ink-2 px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
@@ -241,24 +245,9 @@ export default function TechStackTerminal({ index = "05" }: { index?: string }) 
                       </div>
                       <ul className="space-y-3">
                         {category.items.map((item) => (
-                          <li key={item.name} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5">
-                            <span className="flex items-center gap-2 text-bone/90">
-                              <item.icon className="h-3.5 w-3.5 text-smoke" />
-                              {item.name}
-                            </span>
-                            <span className="text-[11px] text-ember">{item.level}</span>
-                            <span className="col-span-2 h-[3px] overflow-hidden rounded-full bg-bone/10">
-                              <motion.span
-                                className="block h-full origin-left rounded-full bg-linear-to-r from-ember-deep to-ember"
-                                variants={{
-                                  hidden: { scaleX: 0 },
-                                  show: {
-                                    scaleX: LEVEL_FILL[item.level] ?? 0.5,
-                                    transition: { duration: 1.2, ease: EASE_EXPO, delay: 0.15 },
-                                  },
-                                }}
-                              />
-                            </span>
+                          <li key={item.name} className="flex items-center gap-2 text-bone/90">
+                            <item.icon className="h-3.5 w-3.5 text-smoke" />
+                            {item.name}
                           </li>
                         ))}
                       </ul>

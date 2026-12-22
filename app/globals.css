@@ -7,18 +7,20 @@
   --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
 }
 
+/* Palette taken from the MB logo: teal monogram, amber eagle, paper background.
+   ember = amber accent (dark backgrounds), rust = teal accent (light backgrounds). */
 @theme {
-  --color-ink: #0b0b0c;
-  --color-ink-2: #131315;
-  --color-ink-3: #1c1c1f;
-  --color-bone: #f2ede4;
-  --color-bone-2: #e6dfd3;
-  --color-ember: #ff5a1f;
-  --color-ember-deep: #d9491f;
-  --color-ember-soft: #ff8b5e;
-  --color-rust: #a93810;
-  --color-smoke: #8e8b85;
-  --color-stone: #5f5a53;
+  --color-ink: #06181d;
+  --color-ink-2: #0a2229;
+  --color-ink-3: #12323b;
+  --color-bone: #f1f1ea;
+  --color-bone-2: #e2e3da;
+  --color-ember: #e39a3b;
+  --color-ember-deep: #c77a22;
+  --color-ember-soft: #f0b970;
+  --color-rust: #11596a;
+  --color-smoke: #8fa5a9;
+  --color-stone: #4c6368;
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-circ: cubic-bezier(0.76, 0, 0.24, 1);
@@ -117,21 +119,11 @@ html.lenis body {
 /* Film grain overlay */
 .grain {
   position: fixed;
-  inset: -50%;
+  inset: 0;
   z-index: 150;
   pointer-events: none;
   opacity: 0.06;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 1.2s steps(6) infinite;
-}
-
-@keyframes grain {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-4%, -8%); }
-  40% { transform: translate(-12%, 4%); }
-  60% { transform: translate(6%, -12%); }
-  80% { transform: translate(-4%, 12%); }
-  100% { transform: translate(8%, 4%); }
 }
 
 @keyframes spin-slow {
@@ -140,6 +132,23 @@ html.lenis body {
 
 .animate-spin-slow {
   animation: spin-slow 18s linear infinite;
+}
+
+@keyframes progress {
+  from { transform: scaleX(0); }
+}
+
+.animate-progress {
+  animation: progress 9s linear both;
+}
+
+@keyframes ring {
+  from { transform: scale(0.9); opacity: 0.55; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+
+.animate-ring {
+  animation: ring 2.6s ease-out 4 both; /* a few pulses, then still: an endless one repaints forever */
 }
 
 @keyframes blink {
@@ -178,7 +187,7 @@ html[data-intro="seen"] [data-preloader] {
   background: var(--color-ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2a2e;
+  background: #1d4048;
   border: 2px solid var(--color-ink);
   border-radius: 9999px;
 }
@@ -187,7 +196,6 @@ html[data-intro="seen"] [data-preloader] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain,
   .animate-spin-slow {
     animation: none;
   }

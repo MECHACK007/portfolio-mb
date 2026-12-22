@@ -22,9 +22,9 @@ Ce document regroupe **absolument tout** ce qu'il faut savoir, retenir et mainte
 * **Propriétaire** : Rosca MB (Développeur Fullstack)
 * **Objectif** : Portfolio haute performance, moderne, fluide et interactif présentant les compétences, projets, formations, témoignages et un formulaire de contact automatisé.
 * **Charte Graphique** :
-  * **Couleur Principale / Accent** : `#D9491F` (Terracotta / Orange-rouge chaleureux)
-  * **Arrière-plan Lumineux** : `#FBF9F5` (Blanc chaud cassé)
-  * **Arrière-plan Sombre / Dark/HUD** : `#0B0C0E` / `#0F1012`
+  * **Couleur Principale / Accent** : `#E39A3B` (Ambre de l'aigle du logo) sur fond sombre, `#11596A` (Bleu canard du monogramme) sur fond clair
+  * **Arrière-plan Lumineux** : `#F1F1EA` (Papier du logo)
+  * **Arrière-plan Sombre / Dark/HUD** : `#06181D` / `#0A2229`
   * **Typographie** : Inter / Monospace pour le style terminal / code.
 
 ---

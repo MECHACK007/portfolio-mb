@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
@@ -9,6 +10,7 @@ import SectionLabel from "@/app/components/ui/SectionLabel";
 import { useLenis } from "@/app/components/ui/SmoothScroll";
 import { useLocalTime } from "@/app/components/ui/hooks";
 import { CONTACT_EMAIL, whatsappUrl } from "@/app/lib/contact";
+import logo from "@/public/images/logo-mb-clair.webp";
 
 const links = [
   { href: "/", label: "Accueil" },
@@ -42,6 +44,7 @@ export default function Footer() {
       <div className="container-x">
         <div className="grid gap-16 border-t border-bone/10 pt-14 lg:grid-cols-12">
           <div className="lg:col-span-6">
+            <Image src={logo} alt="Logo Rosca MB" sizes="160px" className="mb-10 h-auto w-32 sm:w-40" />
             <SectionLabel index="∞">Restons en contact</SectionLabel>
             <h2 className="mt-8 text-[clamp(2.2rem,4.6vw,4.4rem)] font-bold leading-[0.95] tracking-[-0.045em]">
               Construisons des produits{" "}

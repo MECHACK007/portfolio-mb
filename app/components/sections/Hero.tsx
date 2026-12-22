@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useRef, type PointerEvent } from "react";
 import Magnetic from "@/app/components/ui/Magnetic";
@@ -24,16 +24,16 @@ export default function Hero() {
   const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "16%"]);
   const photoScale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
 
-  const pointerX = useMotionValue(70);
-  const pointerY = useMotionValue(30);
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
   const glowX = useSpring(pointerX, { stiffness: 50, damping: 20 });
   const glowY = useSpring(pointerY, { stiffness: 50, damping: 20 });
-  const spotlight = useMotionTemplate`radial-gradient(640px circle at ${glowX}% ${glowY}%, rgba(255, 90, 31, 0.17), transparent 65%)`;
 
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    pointerX.set(((event.clientX - rect.left) / rect.width) * 100);
-    pointerY.set(((event.clientY - rect.top) / rect.height) * 100);
+    // Offsets from the glow's resting point (70% / 30%): moving a layer is far cheaper than repainting a gradient.
+    pointerX.set(event.clientX - rect.left - rect.width * 0.7);
+    pointerY.set(event.clientY - rect.top - rect.height * 0.3);
   };
 
   const appear = (delay: number) => ({
@@ -48,7 +48,11 @@ export default function Hero() {
       onPointerMove={handlePointerMove}
       className="relative flex min-h-[100svh] flex-col overflow-hidden pb-10 pt-28 sm:pt-32"
     >
-      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: spotlight }} />
+      <motion.div
+        aria-hidden="true"
+        style={{ x: glowX, y: glowY }}
+        className="pointer-events-none absolute left-[70%] top-[30%] -ml-[416px] -mt-[416px] h-[832px] w-[832px] bg-[radial-gradient(circle,rgba(34,119,136,0.38),transparent_70%)] will-change-transform"
+      />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="container-x grid h-full grid-cols-3 lg:grid-cols-6">
           {Array.from({ length: 6 }).map((_, i) => (

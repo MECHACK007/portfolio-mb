@@ -17,11 +17,26 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     const lenis = new Lenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      autoRaf: true,
     });
     lenisRef.current = lenis;
 
+    // Only run the frame loop while a smooth scroll is in progress, so an idle page costs nothing.
+    let rafId = 0;
+    const tick = (time: number) => {
+      lenis.raf(time);
+      rafId = lenis.isScrolling === "smooth" ? requestAnimationFrame(tick) : 0;
+    };
+    // Every smooth scroll (wheel or programmatic) goes through scrollTo.
+    const scrollTo = lenis.scrollTo.bind(lenis);
+    lenis.scrollTo = (...args) => {
+      scrollTo(...args);
+      if (rafId || lenis.isScrolling !== "smooth") return;
+      lenis.time = 0; // forget the idle time, otherwise the first frame would jump
+      rafId = requestAnimationFrame(tick);
+    };
+
     return () => {
+      cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
     };
@@ -33,6 +48,20 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     if (!lenis) return;
     lenis.stop();
     lenis.start();
+  }, [pathname]);
+
+  // Endless CSS animations keep the browser rendering even off screen: pause them there.
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        // Through the animation itself, not inline styles: those would break hydration.
+        target.getAnimations().forEach((animation) => (isIntersecting ? animation.play() : animation.pause()));
+      }
+    });
+    document
+      .querySelectorAll(".animate-spin-slow, .animate-ping, .animate-pulse")
+      .forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
   }, [pathname]);
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
@@ -11,6 +12,7 @@ import RollText from "@/app/components/ui/RollText";
 import { useScrollLock } from "@/app/components/ui/SmoothScroll";
 import { useIntroReady, useLocalTime } from "@/app/components/ui/hooks";
 import { CONTACT_EMAIL } from "@/app/lib/contact";
+import logo from "@/public/images/logo-mb-clair.webp";
 
 const navLinks = [
   { href: "/", label: "Accueil" },
@@ -64,6 +66,7 @@ export default function Header() {
           )}
         >
           <Link href="/" aria-label="Rosca — Accueil" className="group flex items-center gap-2.5">
+            <Image src={logo} alt="" sizes="52px" loading="eager" className="h-11 w-auto" />
             <span className="font-display text-2xl font-bold tracking-[-0.05em]">Rosca</span>
             <span className="h-2 w-2 rounded-full bg-ember transition-transform duration-500 group-hover:scale-[1.8]" />
             <span className="hidden font-mono text-[10px] uppercase tracking-[0.22em] text-smoke sm:inline">

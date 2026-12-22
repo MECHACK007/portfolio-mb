@@ -29,6 +29,8 @@ export type Project = {
   image: StaticImageData | string;
   url?: string;
   githubUrl?: string;
+  /** Mood color behind the project on /portfolio, picked from its own interface. */
+  color?: string;
   domain: string;
   tags: string[];
   featured?: boolean;
@@ -38,6 +40,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "tango-na-ngai",
+    color: "#2f7a5c",
     title: "Tango Na Ngai",
     subtitle: "Application Web PWA de gestion de temps",
     description: "Application Web PWA de gestion du temps qui permet de planifier en deux ou trois clics et de rester productif partout.",
@@ -68,6 +71,7 @@ export const projects: Project[] = [
   },
   {
     slug: "e-commerce-boutique",
+    color: "#e39a3b",
     title: "Boutique E-Commerce Premium",
     subtitle: "Catalogue interactif & tunnel de paiement fluide",
     description: "Expérience d'achat ultra rapide avec panier persistant, paiement Mobile Money (Orange, Wave, MTN) et console d'administration sur mesure.",
@@ -99,6 +103,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ndako-na-ngai",
+    color: "#b39a7c",
     title: "Ndako na Ngai mobile",
     subtitle: "Application de gestion immobilière Ndako Na ngai",
     description: "Application de gestion immobilière Ndako Na ngai - Flutter, Dart et MongoDB, Node.",
@@ -129,6 +134,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ndako-na-ngai-web",
+    color: "#14917f",
     title: "Ndako Na Ngai",
     subtitle: "Application web de gestion immobilière",
     description: "Application web de gestion immobilière Ndako Na Ngai.",
@@ -159,6 +165,7 @@ export const projects: Project[] = [
   },
   {
     slug: "gestion-dette",
+    color: "#2458c9",
     title: "Gestion Dette",
     subtitle: "Application desktop de suivi des dettes",
     description: "Application desktop de gestion et de suivi des dettes clients et fournisseurs, avec un tableau de bord clair pour le recouvrement et le paiement.",

@@ -46,12 +46,12 @@ function ProjectPoster({ title, className }: { title: string; className?: string
         className
       )}
     >
-      <div className="absolute -right-1/4 -top-1/4 h-[120%] w-[120%] rounded-full bg-[radial-gradient(circle,rgba(255,90,31,0.45),transparent_60%)]" />
+      <div className="absolute -right-1/4 -top-1/4 h-[120%] w-[120%] rounded-full bg-[radial-gradient(circle,rgba(227,154,59,0.45),transparent_60%)]" />
       <div
         className="absolute inset-0 opacity-[0.07]"
         style={{
           backgroundImage:
-            "linear-gradient(to right, #f2ede4 1px, transparent 1px), linear-gradient(to bottom, #f2ede4 1px, transparent 1px)",
+            "linear-gradient(to right, #f1f1ea 1px, transparent 1px), linear-gradient(to bottom, #f1f1ea 1px, transparent 1px)",
           backgroundSize: "48px 48px",
         }}
       />

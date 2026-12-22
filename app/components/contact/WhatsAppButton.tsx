@@ -24,16 +24,8 @@ export default function WhatsAppButton() {
       <div className="relative flex items-center justify-center">
         {!prefersReducedMotion && (
           <>
-            <motion.span
-              className="absolute inset-0 rounded-full border border-[#25D366]/40"
-              animate={{ scale: [0.9, 1.9], opacity: [0.55, 0] }}
-              transition={{ duration: 2.6, repeat: Number.POSITIVE_INFINITY, ease: "easeOut" }}
-            />
-            <motion.span
-              className="absolute inset-0 rounded-full border border-[#25D366]/30"
-              animate={{ scale: [0.8, 1.75], opacity: [0.4, 0] }}
-              transition={{ duration: 2.6, repeat: Number.POSITIVE_INFINITY, ease: "easeOut", delay: 1.35 }}
-            />
+            <span className="animate-ring absolute inset-0 rounded-full border border-[#25D366]/40" />
+            <span className="animate-ring absolute inset-0 rounded-full border border-[#25D366]/30 [animation-delay:1.3s]" />
           </>
         )}
 

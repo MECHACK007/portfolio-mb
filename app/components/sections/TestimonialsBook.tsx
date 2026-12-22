@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { AnimatePresence, motion, useInView, type Variants } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, MessageCircle, Plus, Send, Star, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/app/lib/cn";
 import { testimonials as staticTestimonials, type Testimonial } from "@/app/lib/testimonials";
 import Magnetic from "@/app/components/ui/Magnetic";
@@ -16,14 +16,13 @@ const AUTOPLAY_MS = 9000;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 const wordVariants: Variants = {
-  hidden: { opacity: 0, y: 18, filter: "blur(6px)" },
+  hidden: { opacity: 0, y: 18 },
   show: (i: number) => ({
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
     transition: { duration: 0.7, ease: EASE_EXPO, delay: i * 0.018 },
   }),
-  exit: { opacity: 0, y: -10, filter: "blur(6px)", transition: { duration: 0.25 } },
+  exit: { opacity: 0, y: -10, transition: { duration: 0.25 } },
 };
 
 const fieldClass =
@@ -34,6 +33,8 @@ export default function TestimonialsBook({ index = "06" }: { index?: string }) {
   const [list, setList] = useState<Testimonial[]>(staticTestimonials);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInView(sectionRef);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -66,12 +67,13 @@ export default function TestimonialsBook({ index = "06" }: { index?: string }) {
     loadTestimonials();
   }, []);
 
-  // Autoplay
+  // Autoplay, only while the section is on screen
+  const autoplay = inView && !paused && !isModalOpen;
   useEffect(() => {
-    if (paused || isModalOpen || list.length < 2) return;
+    if (!autoplay || list.length < 2) return;
     const id = window.setTimeout(() => setCurrentIndex((prev) => (prev + 1) % list.length), AUTOPLAY_MS);
     return () => window.clearTimeout(id);
-  }, [currentIndex, paused, isModalOpen, list.length]);
+  }, [currentIndex, autoplay, list.length]);
 
   useEffect(() => {
     if (!isModalOpen) return;
@@ -132,7 +134,7 @@ export default function TestimonialsBook({ index = "06" }: { index?: string }) {
   const current = list[currentIndex] || list[0] || staticTestimonials[0];
 
   return (
-    <section className="relative overflow-clip py-24 sm:py-36">
+    <section ref={sectionRef} className="relative overflow-clip py-24 sm:py-36">
       <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-1/3 h-[32rem] w-[32rem] rounded-full bg-ember/10 blur-[140px]" />
 
       <div className="container-x relative">
@@ -248,12 +250,10 @@ export default function TestimonialsBook({ index = "06" }: { index?: string }) {
               <span className="absolute inset-x-0 top-1/2 block h-[2px] -translate-y-1/2 overflow-hidden rounded-full bg-bone/15">
                 {idx < currentIndex && <span className="absolute inset-0 bg-bone/50" />}
                 {idx === currentIndex && (
-                  <motion.span
-                    key={`${currentIndex}-${paused}-${isModalOpen}`}
-                    className="absolute inset-0 origin-left bg-ember"
-                    initial={{ scaleX: paused || isModalOpen ? 1 : 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: paused || isModalOpen ? 0 : AUTOPLAY_MS / 1000, ease: "linear" }}
+                  <span
+                    key={`${currentIndex}-${autoplay}`}
+                    className={cn("absolute inset-0 origin-left bg-ember", autoplay && "animate-progress")}
+                    style={{ animationDuration: `${AUTOPLAY_MS}ms` }}
                   />
                 )}
               </span>
