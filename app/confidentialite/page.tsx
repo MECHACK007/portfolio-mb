@@ -22,7 +22,7 @@ export default function ConfidentialitePage() {
           title: "Responsable",
           content: (
             <p>
-              Rosca MB, à Brazzaville (République du Congo), est responsable des données décrites ici. Contact :{" "}
+              Bangoulou Nzaou Mechack Rosca (Rosca MB), à Brazzaville (République du Congo), est responsable des données décrites ici. Contact :{" "}
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
             </p>
           ),
@@ -32,7 +32,13 @@ export default function ConfidentialitePage() {
           content: (
             <ul>
               <li>
-                <strong>Message de contact et avis envoyés par WhatsApp :</strong>{" "}
+                <strong>Avis déposé sur le site :</strong>{" "}
+                votre nom, votre email, votre fonction si vous l&apos;indiquez, le projet, la note et le texte. Ils
+                sont enregistrés dans une base de données. L&apos;email n&apos;est jamais publié : il sert à vérifier
+                l&apos;avis et à vous répondre.
+              </li>
+              <li>
+                <strong>Message de contact envoyé par WhatsApp :</strong>{" "}
                 le texte est préparé dans votre
                 navigateur, puis WhatsApp s&apos;ouvre. Je ne reçois rien tant que vous ne l&apos;envoyez pas
                 vous-même. Je vois alors votre numéro et le contenu du message.
@@ -40,11 +46,6 @@ export default function ConfidentialitePage() {
               <li>
                 <strong>Emails :</strong>{" "}
                 votre adresse et le contenu de votre message.
-              </li>
-              <li>
-                <strong>Avis laissé en ligne depuis l&apos;accueil :</strong>{" "}
-                le nom, le poste, l&apos;entreprise, le
-                projet, la note et le texte saisis sont affichés publiquement sur le site.
               </li>
               <li>
                 <strong>Données techniques :</strong>{" "}
@@ -67,7 +68,8 @@ export default function ConfidentialitePage() {
           title: "Services tiers",
           content: (
             <p>
-              Le site est hébergé par Vercel, aux États-Unis. Les échanges WhatsApp passent par le service de Meta. Ces
+              Le site est hébergé par Vercel, aux États-Unis. Les avis sont conservés par un hébergeur de base de données et
+              me sont signalés par email grâce au service Resend. Les échanges WhatsApp passent par le service de Meta. Ces
               entreprises peuvent traiter des données hors de votre pays, selon leurs propres politiques de
               confidentialité.
             </p>
@@ -79,7 +81,7 @@ export default function ConfidentialitePage() {
             <p>
               Les échanges sont conservés le temps de traiter votre demande et, si nous travaillons ensemble, le temps
               du projet et des obligations qui en découlent. Un avis publié reste en ligne jusqu&apos;à ce que vous
-              demandiez son retrait.
+              demandiez son retrait. Un avis refusé n&apos;est jamais publié et peut être supprimé à votre demande.
             </p>
           ),
         },

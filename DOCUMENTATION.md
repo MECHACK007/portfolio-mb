@@ -50,10 +50,8 @@ Ce document regroupe **absolument tout** ce qu'il faut savoir, retenir et mainte
 portfolio-mb/
 ├── app/
 │   ├── api/
-│   │   ├── contact/
-│   │   │   └── route.ts              # Route API d'envoi de mail via Resend
-│   │   └── testimonials/
-│   │       └── route.ts              # Route API d'envoi de témoignage
+│   │   └── contact/
+│   │       └── route.ts              # Route API d'envoi de mail via Resend
 │   ├── competences/
 │   │   └── page.tsx                  # Page dédiée aux compétences
 │   ├── components/
@@ -82,13 +80,16 @@ portfolio-mb/
 │   │   └── page.tsx                  # Page de contact complète
 │   ├── lib/
 │   │   ├── projects.ts               # Base de données locale des projets
-│   │   └── testimonials.ts           # Liste des témoignages vérifiés
+│   │   ├── reviews.ts                # Avis clients (base Postgres)
+│   │   └── reviewEmail.ts            # Email de modération d'un avis
 │   ├── portfolio/
 │   │   ├── [slug]/
 │   │   │   └── page.tsx              # Page de détail dynamique d'un projet
 │   │   └── page.tsx                  # Galerie complète des projets
 │   ├── temoignage/
-│   │   └── page.tsx                  # Page pour soumettre un avis
+│   │   ├── actions.ts                # Dépôt et modération d'un avis
+│   │   ├── moderation/page.tsx       # Page « publier / refuser » (lien secret reçu par email)
+│   │   └── page.tsx                  # Avis publiés et formulaire
 │   ├── globals.css                   # Animation CSS, variables de couleurs et styles globaux
 │   ├── layout.tsx                    # Layout principal englobant Header, Footer, Preloader
 │   └── loading.tsx                   # Page de chargement de transition Next.js
@@ -150,6 +151,18 @@ La page `/contact` passe par WhatsApp (`app/components/contact/ContactForm.tsx`)
 
 ---
 
+### Avis clients
+
+1. Un visiteur dépose son avis sur `/temoignage` : il est enregistré dans la table `reviews` avec le statut `pending`.
+2. Rosca reçoit un email avec un lien secret vers `/temoignage/moderation`, pour publier ou refuser. Le même lien sert à retirer l'avis plus tard.
+3. Seuls les avis `published` apparaissent sur le site.
+
+La table se crée toute seule au premier avis. Si l'email n'arrive pas, l'avis reste en base : il suffit de passer `status` à `published` et de renseigner `published_at` (le site se met à jour dans l'heure). Sans `DATABASE_URL`, le formulaire propose WhatsApp.
+
+**Créer la base** : dans Vercel, projet → **Storage** → **Create Database** → **Neon**, puis relier la base au projet. `DATABASE_URL` est ajoutée automatiquement ; redéployez ensuite.
+
+---
+
 ## 7. VARIABLES D'ENVIRONNEMENT (.env.local)
 
 Voici les variables requises pour le fonctionnement local et sur Vercel :
@@ -163,6 +176,9 @@ CONTACT_EMAIL_TO=roscabangoulou@gmail.com
 
 # Adresse d'expéditeur (utilisez onboarding@resend.dev en mode test, ou votre domaine vérifié)
 CONTACT_EMAIL_FROM=onboarding@resend.dev
+
+# Base Postgres des avis clients (ajoutée automatiquement par Vercel avec Neon)
+DATABASE_URL=postgres://utilisateur:motdepasse@hote/base?sslmode=require
 
 # Numéro WhatsApp (format international sans le +)
 NEXT_PUBLIC_WHATSAPP_NUMBER=242065147072
@@ -183,7 +199,7 @@ Le code est prêt et synchronisé sur la branche principale :
 ### Étape 2 : Lier Vercel à GitHub
 1. Connectez-vous sur [Vercel](https://vercel.com).
 2. Cliquez sur **"Add New Project"** → Importez le dépôt **`MECHACK007/portfolio-mb`**.
-3. Dans la section **Environment Variables**, renseignez les 5 clés du tableau ci-dessus.
+3. Dans la section **Environment Variables**, renseignez les clés du tableau ci-dessus.
 4. Cliquez sur **"Deploy"**.
 
 ### Étape 3 : Mises à jour futures

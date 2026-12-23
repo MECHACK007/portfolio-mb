@@ -14,11 +14,17 @@ export type Badge = Credential;
 
 export const diplomas: Credential[] = [
   {
-    date: "2023 — 2026",
-    title: "Licence / Diplôme en Génie Logiciel",
+    date: "2025 — 2026",
+    title: "Licence professionnelle en Génie Logiciel",
     issuer: "Ecole supérieure de gestion d'administration des entreprises (ESGAE)",
     description:
       "Formation approfondie en ingénierie logicielle avec une forte orientation vers le développement web, la conception d'applications et la gestion des projets informatiques.",
+  },
+  {
+    date: "2024 — 2025",
+    title: "BTS en Génie Logiciel",
+    issuer: "Ecole supérieure de gestion d'administration des entreprises (ESGAE)",
+    description: "Bases de l'analyse, de la programmation et de la conception de logiciels.",
   },
   {
     date: "2022 — 2023",
@@ -30,7 +36,7 @@ export const diplomas: Credential[] = [
 ];
 
 const englishA1: Certificate = {
-  date: "2022 — 2023",
+  date: "2021 — 2022",
   title: "Certification A1 en anglais",
   issuer: "FLTC",
   description:

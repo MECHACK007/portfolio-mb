@@ -14,7 +14,7 @@ export default function SkillsOrbit() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-24">
       <h2 className="mb-16 text-center text-3xl font-bold text-text md:text-4xl">
-        Mes <span className="text-accent">domaines</span> d'expertise
+        Mes <span className="text-accent">domaines</span> d&apos;expertise
       </h2>
 
       {/* Version orbite — desktop only */}

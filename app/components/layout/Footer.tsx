@@ -29,8 +29,8 @@ const legalLinks = [
 ];
 
 const socials = [
-  { href: "https://github.com", label: "GitHub" },
-  { href: "https://linkedin.com", label: "LinkedIn" },
+  { href: "https://github.com/MECHACK007", label: "GitHub" },
+  { href: "https://www.linkedin.com/in/mechack-rosca-bangoulou-nzaou-a68021328", label: "LinkedIn" },
   { href: whatsappUrl("Bonjour Rosca, je vous contacte depuis votre portfolio."), label: "WhatsApp" },
 ];
 

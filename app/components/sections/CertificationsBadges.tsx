@@ -1,16 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Award, BadgeCheck, Hash, Lock, ShieldCheck, Timer, X } from "lucide-react";
+import { ArrowUpRight, Award, BadgeCheck, Hash, ShieldCheck, Timer, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FadeIn, RevealLines, EASE_EXPO } from "@/app/components/ui/Reveal";
 import SectionLabel from "@/app/components/ui/SectionLabel";
 import { useScrollLock } from "@/app/components/ui/SmoothScroll";
+import { cn } from "@/app/lib/cn";
 import { badges, certificates, type Credential } from "@/app/lib/certifications";
 
 const HEX = "polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)";
-const GHOST_CERTS = 3;
-const GHOST_BADGES = 5;
 
 type Selected = { kind: "Certificat" | "Badge"; item: Credential } | null;
 
@@ -68,16 +68,6 @@ export default function CertificationsBadges({ index = "04" }: { index?: string 
               ]}
             />
           </div>
-          <div className="grid grid-cols-2 border-y border-bone/10 lg:col-span-4">
-            <div className="border-r border-bone/10 py-5 pr-4">
-              <p className="font-display text-5xl font-bold tracking-[-0.06em]">{String(certCount).padStart(2, "0")}</p>
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-smoke">Certificats</p>
-            </div>
-            <div className="py-5 pl-5">
-              <p className="font-display text-5xl font-bold tracking-[-0.06em]">{String(badgeCount).padStart(2, "0")}</p>
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-smoke">Badges</p>
-            </div>
-          </div>
         </div>
 
         {/* Certificats */}
@@ -85,14 +75,10 @@ export default function CertificationsBadges({ index = "04" }: { index?: string 
           <h3 className="flex items-center gap-3 text-2xl font-bold tracking-[-0.04em] sm:text-3xl">
             <Award className="h-6 w-6 text-ember" /> Certificats
           </h3>
-          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-smoke">
-            {certCount > 0 ? `${String(certCount).padStart(2, "0")} obtenus` : "Bientôt"}
-          </span>
         </div>
 
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {certCount > 0
-            ? certificates.map((cert, i) => (
+          {certificates.map((cert, i) => (
                 <FadeIn key={cert.title} delay={i * 0.08} className="h-full">
                   <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-bone/10 bg-ink p-7">
                     <span
@@ -124,41 +110,33 @@ export default function CertificationsBadges({ index = "04" }: { index?: string 
                     </div>
                   </article>
                 </FadeIn>
-              ))
-            : Array.from({ length: GHOST_CERTS }).map((_, i) => (
-                <FadeIn key={i} delay={i * 0.1} className="h-full">
-                  <div className="relative flex h-full min-h-[15rem] flex-col justify-between overflow-hidden rounded-[1.5rem] border border-dashed border-bone/20 p-7">
-                    <div className="flex items-start justify-between">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-dashed border-bone/25 text-smoke">
-                        <Lock className="h-5 w-5" />
-                      </span>
-                      <span className="font-mono text-[11px] text-smoke">0{i + 1}</span>
-                    </div>
-                    <div>
-                      <div className="h-3 w-3/4 rounded-full bg-bone/10" />
-                      <div className="mt-3 h-2.5 w-1/2 rounded-full bg-bone/5" />
-                      <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-ember">
-                        Emplacement réservé
-                      </p>
-                    </div>
-                  </div>
-                </FadeIn>
               ))}
+
+          {/* Complète la dernière ligne de la grille et mène à la page dédiée. */}
+          <FadeIn delay={0.1} className={cn("h-full", certCount % 3 === 1 && "lg:col-span-2", certCount % 3 === 0 && "lg:col-span-3")}>
+            <Link
+              href="/certificats"
+              className="group flex h-full min-h-48 flex-col justify-between gap-10 rounded-[1.5rem] border border-bone/15 p-7 transition-colors duration-500 hover:border-ember hover:bg-ember hover:text-ink"
+            >
+              <ArrowUpRight className="h-8 w-8 self-end text-ember transition-[color,transform] duration-500 group-hover:rotate-45 group-hover:text-ink" />
+              <span className="max-w-md font-display text-3xl font-bold leading-tight tracking-[-0.035em]">
+                Voir tous mes diplômes et certificats
+              </span>
+            </Link>
+          </FadeIn>
         </div>
 
         {/* Badges */}
+        {badgeCount > 0 && (
+          <>
         <div className="mt-20 flex items-center justify-between border-b border-bone/10 pb-4">
           <h3 className="flex items-center gap-3 text-2xl font-bold tracking-[-0.04em] sm:text-3xl">
             <ShieldCheck className="h-6 w-6 text-ember" /> Badges
           </h3>
-          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-smoke">
-            {badgeCount > 0 ? `${String(badgeCount).padStart(2, "0")} débloqués` : "À débloquer"}
-          </span>
         </div>
 
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
-          {badgeCount > 0
-            ? badges.map((badge, i) => (
+          {badges.map((badge, i) => (
                 <FadeIn key={badge.title} delay={i * 0.06}>
                   <div className="group flex flex-col items-center">
                     <div
@@ -178,30 +156,9 @@ export default function CertificationsBadges({ index = "04" }: { index?: string 
                     />
                   </div>
                 </FadeIn>
-              ))
-            : Array.from({ length: GHOST_BADGES }).map((_, i) => (
-                <FadeIn key={i} delay={i * 0.07}>
-                  <div className="flex flex-col items-center">
-                    <div className="relative h-32 w-32 sm:h-36 sm:w-36">
-                      <div className="absolute inset-0 bg-bone/20" style={{ clipPath: HEX }} />
-                      <div
-                        className="absolute inset-[1.5px] flex items-center justify-center bg-ink-2 text-smoke"
-                        style={{ clipPath: HEX }}
-                      >
-                        <Lock className="h-7 w-7" />
-                      </div>
-                    </div>
-                    <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-smoke">Verrouillé</p>
-                  </div>
-                </FadeIn>
               ))}
         </div>
-
-        {certCount === 0 && badgeCount === 0 && (
-          <p className="mt-14 max-w-xl font-mono text-xs leading-relaxed text-smoke">
-            <span className="text-ember">$</span> Aucun certificat ni badge pour le moment — cette section se remplira
-            au fil de mes prochaines certifications.
-          </p>
+          </>
         )}
       </div>
 

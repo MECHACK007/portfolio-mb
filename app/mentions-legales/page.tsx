@@ -24,7 +24,7 @@ export default function MentionsLegalesPage() {
           content: (
             <>
               <p>
-                Ce site est édité par <strong>Rosca MB</strong>, développeur fullstack à Brazzaville, République du
+                Ce site est édité par <strong>Bangoulou Nzaou Mechack Rosca</strong> (Rosca MB), développeur fullstack à Brazzaville, République du
                 Congo, qui est aussi responsable de la publication.
               </p>
               <p>

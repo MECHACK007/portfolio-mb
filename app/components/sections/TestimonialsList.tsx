@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { FadeIn } from "@/app/components/ui/Reveal";
 import { useLenis } from "@/app/components/ui/SmoothScroll";
 import { cn } from "@/app/lib/cn";
-import type { Testimonial } from "@/app/lib/testimonials";
+import type { Review } from "@/app/lib/reviews";
 
 const PER_PAGE = 10;
 
@@ -23,7 +23,7 @@ function pageItems(page: number, count: number) {
 }
 
 /** Tous les avis, 10 par page (l'accueil garde le carrousel). */
-export default function TestimonialsList({ items }: { items: Testimonial[] }) {
+export default function TestimonialsList({ items }: { items: Review[] }) {
   const [page, setPage] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -49,20 +49,33 @@ export default function TestimonialsList({ items }: { items: Testimonial[] }) {
         Avis des clients{pageCount > 1 && `, page ${page} sur ${pageCount}`}
       </h2>
 
+      {items.length === 0 && (
+        <p className="border-y border-bone/10 py-16 text-center text-lg text-bone/80">
+          Aucun avis publié pour le moment.{" "}
+          <a href="#laisser-un-avis" className="text-ember underline underline-offset-4">
+            Laissez le premier
+          </a>
+          .
+        </p>
+      )}
+
       <ul>
         {visible.map((t) => (
           <li key={t.id} className="border-t border-bone/10 py-12 last:border-b sm:py-16">
             <FadeIn>
               <figure className="grid gap-8 lg:grid-cols-12">
-                <blockquote className="font-serif text-[clamp(1.65rem,2.7vw,2.6rem)] leading-[1.2] text-bone lg:order-2 lg:col-span-8">
-                  <p className="text-pretty">«&nbsp;{t.quote}&nbsp;»</p>
+                <blockquote
+                  className={cn(
+                    "min-w-0 font-serif text-bone lg:order-2 lg:col-span-8",
+                    t.quote.length > 320 ? "text-xl leading-relaxed sm:text-2xl" : "text-[clamp(1.65rem,2.7vw,2.6rem)] leading-[1.2]"
+                  )}
+                >
+                  <p className="whitespace-pre-line text-pretty break-words">«&nbsp;{t.quote}&nbsp;»</p>
                 </blockquote>
 
-                <figcaption className="lg:order-1 lg:col-span-4 lg:pr-8">
+                <figcaption className="min-w-0 break-words lg:order-1 lg:col-span-4 lg:pr-8">
                   <p className="font-display text-2xl font-semibold tracking-tight">{t.name}</p>
-                  <p className="mt-1 text-smoke">
-                    {t.role}, <span className="text-ember">{t.company}</span>
-                  </p>
+                  {t.role && <p className="mt-1 text-smoke">{t.role}</p>}
                   <div role="img" aria-label={`Note : ${t.rating} sur 5`} className="mt-5 flex gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Star
