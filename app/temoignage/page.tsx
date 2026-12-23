@@ -1,6 +1,9 @@
-import TestimonialsBook from "@/app/components/sections/TestimonialsBook";
+import ReviewForm from "@/app/components/contact/ReviewForm";
+import TestimonialsList from "@/app/components/sections/TestimonialsList";
 import FinalCTA from "@/app/components/sections/FinalCTA";
 import PageHero from "@/app/components/ui/PageHero";
+import { FadeIn } from "@/app/components/ui/Reveal";
+import { testimonials } from "@/app/lib/testimonials";
 
 export const metadata = {
   title: "Témoignages & Avis — Rosca",
@@ -23,7 +26,14 @@ export default function TestimonialPage() {
         description="Des collaborations fluides, transparentes et axées sur la valeur concrète apportée à votre entreprise."
       />
 
-      <TestimonialsBook index="02" />
+      <TestimonialsList items={testimonials} />
+
+      <section id="laisser-un-avis" className="container-x scroll-mt-28 pb-24 sm:pb-36">
+        <FadeIn>
+          <ReviewForm />
+        </FadeIn>
+      </section>
+
       <FinalCTA />
     </>
   );
