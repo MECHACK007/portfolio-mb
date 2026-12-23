@@ -84,8 +84,10 @@ export default function TestimonialsBook({ index = "06" }: { index?: string }) {
     return () => window.removeEventListener("keydown", handleKey);
   }, [isModalOpen]);
 
-  const nextTestimonial = () => setCurrentIndex((prev) => (prev + 1) % list.length);
-  const prevTestimonial = () => setCurrentIndex((prev) => (prev - 1 + list.length) % list.length);
+  const atStart = currentIndex <= 0;
+  const atEnd = currentIndex >= list.length - 1;
+  const nextTestimonial = () => setCurrentIndex((prev) => Math.min(prev + 1, list.length - 1));
+  const prevTestimonial = () => setCurrentIndex((prev) => Math.max(prev - 1, 0));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,29 +154,6 @@ export default function TestimonialsBook({ index = "06" }: { index?: string }) {
               ]}
             />
           </div>
-
-          <div className="flex items-center gap-3">
-            <Magnetic strength={0.3}>
-              <button
-                type="button"
-                onClick={prevTestimonial}
-                aria-label="Témoignage précédent"
-                className="flex h-14 w-14 items-center justify-center rounded-full border border-bone/15 transition-colors duration-300 hover:border-ember hover:bg-ember hover:text-ink sm:h-16 sm:w-16"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-            </Magnetic>
-            <Magnetic strength={0.3}>
-              <button
-                type="button"
-                onClick={nextTestimonial}
-                aria-label="Témoignage suivant"
-                className="flex h-14 w-14 items-center justify-center rounded-full border border-bone/15 transition-colors duration-300 hover:border-ember hover:bg-ember hover:text-ink sm:h-16 sm:w-16"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </Magnetic>
-          </div>
         </div>
 
         <div
@@ -237,7 +216,25 @@ export default function TestimonialsBook({ index = "06" }: { index?: string }) {
           </div>
         </div>
 
-        <div className="mt-12 flex gap-2">
+        <div className="mt-10 flex items-center gap-6">
+          <div className="flex shrink-0 items-center gap-3">
+            {[
+              { label: "Témoignage précédent", onClick: prevTestimonial, disabled: atStart, Icon: ChevronLeft },
+              { label: "Témoignage suivant", onClick: nextTestimonial, disabled: atEnd, Icon: ChevronRight },
+            ].map(({ label, onClick, disabled, Icon }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={onClick}
+                disabled={disabled}
+                aria-label={label}
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-bone/20 transition-colors duration-300 hover:border-ember hover:bg-ember hover:text-ink disabled:pointer-events-none disabled:border-bone/10 disabled:text-bone/20 sm:h-14 sm:w-14"
+              >
+                <Icon className="h-5 w-5" />
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-1 gap-2">
           {list.map((t, idx) => (
             <button
               key={t.id}
@@ -259,6 +256,7 @@ export default function TestimonialsBook({ index = "06" }: { index?: string }) {
               </span>
             </button>
           ))}
+          </div>
         </div>
 
         <div className="mt-12 flex flex-wrap items-center gap-4">

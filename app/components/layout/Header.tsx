@@ -18,6 +18,7 @@ const navLinks = [
   { href: "/", label: "Accueil" },
   { href: "/competences", label: "Stack & Compétences" },
   { href: "/portfolio", label: "Réalisations" },
+  { href: "/certificats", label: "Certificats & Badges", xlOnly: true },
   { href: "/temoignage", label: "Témoignages" },
 ];
 
@@ -83,7 +84,8 @@ export default function Header() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                    "group items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                    "xlOnly" in link && link.xlOnly ? "hidden xl:flex" : "flex",
                     active ? "text-bone" : "text-smoke hover:text-bone"
                   )}
                 >

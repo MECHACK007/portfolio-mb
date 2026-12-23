@@ -1,3 +1,4 @@
+import CertificationsBadges from "@/app/components/sections/CertificationsBadges";
 import DomainStack from "@/app/components/sections/DomainStack";
 import FinalCTA from "@/app/components/sections/FinalCTA";
 import ToolWall from "@/app/components/sections/ToolWall";
@@ -26,6 +27,7 @@ export default function CompetencesPage() {
       />
       <ToolWall index="02" />
       <DomainStack index="03" />
+      <CertificationsBadges index="04" />
       <div className="h-10 sm:h-16" />
       <FinalCTA />
     </>
