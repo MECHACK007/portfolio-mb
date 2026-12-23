@@ -1,10 +1,10 @@
-import CertificationsBadges from "@/app/components/sections/CertificationsBadges";
+import CredentialsList from "@/app/components/sections/CredentialsList";
 import FinalCTA from "@/app/components/sections/FinalCTA";
 import PageHero from "@/app/components/ui/PageHero";
 
 export const metadata = {
   title: "Certificats & Badges — Rosca",
-  description: "Les certifications et badges qui attestent des compétences de Rosca en développement web et mobile.",
+  description: "Diplômes, certificats et badges de Rosca, développeur fullstack web et mobile.",
 };
 
 export default function CertificatsPage() {
@@ -12,19 +12,18 @@ export default function CertificatsPage() {
     <>
       <PageHero
         index="01"
-        eyebrow="Reconnaissances"
+        eyebrow="Parcours"
         crumb="Certificats & Badges"
         lines={[
-          "Des compétences",
+          "Diplômes, certificats",
           <span key="accent">
-            <span className="font-serif font-normal italic tracking-[-0.02em] text-ember">certifiées</span> et vérifiables.
+            et <span className="font-serif font-normal italic tracking-[-0.02em] text-ember">badges.</span>
           </span>,
         ]}
-        description="Chaque certificat et badge obtenu atteste d'un savoir-faire validé par des organismes reconnus."
+        description="Mes études en génie logiciel et les certifications que j'ai obtenues."
       />
 
-      <CertificationsBadges index="02" />
-      <div className="h-20 sm:h-28" />
+      <CredentialsList />
       <FinalCTA />
     </>
   );

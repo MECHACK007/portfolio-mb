@@ -12,8 +12,37 @@ export type Credential = {
 export type Certificate = Credential;
 export type Badge = Credential;
 
-// Ajoutez vos certificats ici : ils apparaîtront automatiquement dans la section.
+export const diplomas: Credential[] = [
+  {
+    date: "2023 — 2026",
+    title: "Licence / Diplôme en Génie Logiciel",
+    issuer: "Ecole supérieure de gestion d'administration des entreprises (ESGAE)",
+    description:
+      "Formation approfondie en ingénierie logicielle avec une forte orientation vers le développement web, la conception d'applications et la gestion des projets informatiques.",
+  },
+  {
+    date: "2022 — 2023",
+    title: "Baccalauréat Général D",
+    issuer: "Lycée de Massengo",
+    description:
+      "Obtention du Baccalauréat Général avec une base solide en culture générale, sciences et communication, préparant une transition réussie vers les études supérieures en informatique.",
+  },
+];
+
+const englishA1: Certificate = {
+  date: "2022 — 2023",
+  title: "Certification A1 en anglais",
+  issuer: "FLTC",
+  description:
+    "Certification de niveau A1 attestant d’une compréhension et d’une communication basique en anglais, acquise dans un contexte d’apprentissage structuré.",
+};
+
+/** Section « Diplômes & formations » de l'accueil. */
+export const formations: Credential[] = [...diplomas, englishA1];
+
+// Ajoutez vos certificats ici : ils apparaîtront sur la page Certificats & Badges et dans la section.
 export const certificates: Certificate[] = [
+  englishA1,
   // {
   //   title: "Meta Front-End Developer",
   //   issuer: "Coursera",
