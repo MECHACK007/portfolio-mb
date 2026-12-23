@@ -21,6 +21,12 @@ const links = [
   { href: "/contact", label: "Contact" },
 ];
 
+const legalLinks = [
+  { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/confidentialite", label: "Confidentialité" },
+  { href: "/cgu", label: "CGU" },
+];
+
 const socials = [
   { href: "https://github.com", label: "GitHub" },
   { href: "https://linkedin.com", label: "LinkedIn" },
@@ -125,7 +131,13 @@ export default function Footer() {
 
       <div className="container-x relative flex flex-col gap-2 border-t border-bone/10 py-6 font-mono text-[11px] uppercase tracking-[0.18em] text-smoke sm:flex-row sm:items-center sm:justify-between">
         <p>© {new Date().getFullYear()} Rosca — Tous droits réservés.</p>
-        <p>Conçu avec Next.js 16 &amp; Tailwind CSS</p>
+        <nav aria-label="Informations légales" className="flex flex-wrap gap-x-6 pr-20 sm:pr-24">
+          {legalLinks.map((link) => (
+            <Link key={link.href} href={link.href} className="py-2 transition-colors hover:text-bone">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </footer>
   );
