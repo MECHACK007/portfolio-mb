@@ -11,7 +11,7 @@ import Magnetic from "@/app/components/ui/Magnetic";
 import RollText from "@/app/components/ui/RollText";
 import { useScrollLock } from "@/app/components/ui/SmoothScroll";
 import { useIntroReady, useLocalTime } from "@/app/components/ui/hooks";
-import { CONTACT_EMAIL } from "@/app/lib/contact";
+import { useSite } from "@/app/components/SiteContext";
 import logo from "@/public/images/logo-mb-clair.webp";
 
 const navLinks = [
@@ -26,6 +26,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 export default function Header() {
   const pathname = usePathname();
+  const { email, city } = useSite();
   const introReady = useIntroReady();
   const time = useLocalTime();
   const { scrollY } = useScroll();
@@ -184,11 +185,11 @@ export default function Header() {
               className="relative mt-10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-smoke"
             >
               {pathname !== "/contact" && (
-                <a href={`mailto:${CONTACT_EMAIL}`} className="normal-case tracking-normal text-bone">
-                  {CONTACT_EMAIL}
+                <a href={`mailto:${email}`} className="normal-case tracking-normal text-bone">
+                  {email}
                 </a>
               )}
-              <span>Brazzaville — {time}</span>
+              <span>{city} — {time}</span>
             </motion.div>
           </motion.div>
         )}

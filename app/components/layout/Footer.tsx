@@ -10,7 +10,10 @@ import RollText from "@/app/components/ui/RollText";
 import SectionLabel from "@/app/components/ui/SectionLabel";
 import { useLenis } from "@/app/components/ui/SmoothScroll";
 import { useLocalTime } from "@/app/components/ui/hooks";
-import { CONTACT_EMAIL, whatsappUrl } from "@/app/lib/contact";
+import { ADMIN_PATH } from "@/app/lib/adminPath";
+import { useSite } from "@/app/components/SiteContext";
+import { whatsappUrl } from "@/app/lib/contact";
+import { ACCENT, accented } from "@/app/lib/text";
 import logo from "@/public/images/logo-mb-clair.webp";
 
 const links = [
@@ -28,13 +31,12 @@ const legalLinks = [
   { href: "/cgu", label: "CGU" },
 ];
 
-const socials = [
-  { href: "https://github.com/MECHACK007", label: "GitHub" },
-  { href: "https://www.linkedin.com/in/mechack-rosca-bangoulou-nzaou-a68021328", label: "LinkedIn" },
-  { href: whatsappUrl("Bonjour Rosca, je vous contacte depuis votre portfolio."), label: "WhatsApp" },
-];
-
 export default function Footer() {
+  const { email, whatsapp, city, country, workMode, footerTitle, footerText, ...site } = useSite();
+  const socials = [
+    ...site.socials,
+    { id: "whatsapp", label: "WhatsApp", url: whatsappUrl(whatsapp, "Bonjour Rosca, je vous contacte depuis votre portfolio.") },
+  ];
   const time = useLocalTime();
   const pathname = usePathname();
   const lenisRef = useLenis();
@@ -56,20 +58,17 @@ export default function Footer() {
             <Image src={logo} alt="Logo Rosca MB" sizes="160px" className="mb-10 h-auto w-32 sm:w-40" />
             <SectionLabel index="∞">Restons en contact</SectionLabel>
             <h2 className="mt-8 text-[clamp(2.2rem,4.6vw,4.4rem)] font-bold leading-[0.95] tracking-[-0.045em]">
-              Construisons des produits{" "}
-              <span className="font-serif font-normal italic tracking-[-0.02em] text-ember">utiles, élégants</span> et
-              performants.
+              {accented(footerTitle, `${ACCENT} text-ember`)}
             </h2>
             <p className="mt-6 max-w-lg text-smoke">
-              Développeur Fullstack en Next.js, React, APIs REST et Flutter mobile. Disponible pour des missions
-              freelance et des collaborations en consultance.
+              {footerText}
             </p>
             {pathname !== "/contact" && (
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
+                href={`mailto:${email}`}
                 className="group mt-10 inline-flex max-w-full items-center gap-4 font-display text-lg font-semibold tracking-tight sm:text-3xl"
               >
-                <span className="link-underline truncate">{CONTACT_EMAIL}</span>
+                <span className="link-underline truncate">{email}</span>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ember text-ink transition-transform duration-500 group-hover:rotate-45">
                   <ArrowUpRight className="h-5 w-5" />
                 </span>
@@ -89,8 +88,8 @@ export default function Footer() {
             <FooterColumn title="Réseaux">
               {socials.map((social) => (
                 <a
-                  key={social.label}
-                  href={social.href}
+                  key={social.id}
+                  href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex w-fit items-center gap-1.5 text-bone/80 transition-colors hover:text-bone"
@@ -102,11 +101,11 @@ export default function Footer() {
             </FooterColumn>
 
             <FooterColumn title="Infos">
-              <span className="text-bone/80">Brazzaville, Congo</span>
+              <span className="text-bone/80">{city}, {country}</span>
               <span className="text-bone/80">
                 Heure locale <span className="font-mono text-ember">{time}</span>
               </span>
-              <span className="text-bone/80">Remote &amp; Hybride</span>
+              {workMode && <span className="text-bone/80">{workMode}</span>}
               <button
                 type="button"
                 onClick={scrollToTop}
@@ -131,7 +130,18 @@ export default function Footer() {
       </div>
 
       <div className="container-x relative flex flex-col gap-2 border-t border-bone/10 py-6 font-mono text-[11px] uppercase tracking-[0.18em] text-smoke sm:flex-row sm:items-center sm:justify-between">
-        <p>© {new Date().getFullYear()} Rosca — Tous droits réservés.</p>
+        <p>
+          {/* Entrée discrète de l'espace admin : un bouton, pour que l'adresse n'apparaisse ni au survol ni dans le HTML.
+              Chargement complet, pour recevoir les en-têtes de sécurité. */}
+          <button
+            type="button"
+            onClick={() => window.location.assign(ADMIN_PATH)}
+            className="-m-3 cursor-pointer p-3 transition-colors hover:text-ember"
+          >
+            ©
+          </button>{" "}
+          {new Date().getFullYear()} Rosca — Tous droits réservés.
+        </p>
         <nav aria-label="Informations légales" className="flex flex-wrap gap-x-6 pr-20 sm:pr-24">
           {legalLinks.map((link) => (
             <Link key={link.href} href={link.href} className="py-2 transition-colors hover:text-bone">

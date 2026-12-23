@@ -4,6 +4,7 @@ import { ArrowUpRight, Star } from "lucide-react";
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { cn } from "@/app/lib/cn";
+import { useSite } from "@/app/components/SiteContext";
 import { whatsappUrl } from "@/app/lib/contact";
 import { submitReview } from "@/app/temoignage/actions";
 
@@ -12,6 +13,7 @@ const fieldClass =
 
 /** L'avis part en base « en attente » : il n'est publié qu'après validation. */
 export default function ReviewForm() {
+  const { whatsapp } = useSite();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("");
@@ -35,6 +37,7 @@ export default function ReviewForm() {
   };
 
   const whatsappHref = whatsappUrl(
+    whatsapp,
     [
       `Bonjour Rosca, c'est ${name.trim()}. Voici mon avis sur notre collaboration.`,
       `Projet : ${project.trim()}\nNote : ${rating}/5`,

@@ -5,8 +5,8 @@ import { AnimatePresence, motion, useInView, useMotionValue, useScroll, useTrans
 import { ArrowUpRight, ExternalLink, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/app/lib/cn";
-import { projects, type Project } from "@/app/lib/projects";
-import { keepWords } from "@/app/lib/text";
+import type { Project } from "@/app/lib/content/schema";
+import { keepWords, titleLines, type SectionProps } from "@/app/lib/text";
 import ProjectImage from "@/app/components/ui/ProjectImage";
 import RollText from "@/app/components/ui/RollText";
 import { EASE_EXPO, RevealLines } from "@/app/components/ui/Reveal";
@@ -16,8 +16,14 @@ import { useMediaQuery } from "@/app/components/ui/hooks";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export default function ProjectsCarousel() {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+/** Seulement ce que les cartes affichent : le reste du projet alourdirait la page. */
+export type ProjectCardData = Pick<
+  Project,
+  "slug" | "title" | "subtitle" | "description" | "image" | "tags" | "category" | "year" | "url"
+>;
+
+export default function ProjectsCarousel({ projects, ...heading }: SectionProps & { projects: ProjectCardData[] }) {
+  const [selectedProject, setSelectedProject] = useState<ProjectCardData | null>(null);
   const closeModal = useCallback(() => setSelectedProject(null), []);
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -53,7 +59,7 @@ export default function ProjectsCarousel() {
     >
       <div className={cn(pinned ? "sticky top-0 flex h-[100svh] items-center overflow-clip" : "py-24 sm:py-32")}>
         <div className="container-x lg:hidden">
-          <Intro />
+          <Intro {...heading} />
         </div>
 
         <motion.div
@@ -62,7 +68,7 @@ export default function ProjectsCarousel() {
           className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:px-10 lg:mt-0 lg:w-max lg:snap-none lg:gap-10 lg:overflow-visible lg:pb-0 lg:pl-[max(3.5rem,calc((100vw-92rem)/2+3.5rem))] lg:pr-[10vw] [&::-webkit-scrollbar]:hidden"
         >
           <div className="hidden w-[30vw] shrink-0 lg:block">
-            <Intro />
+            <Intro {...heading} />
           </div>
 
           {projects.map((project, index) => (
@@ -70,6 +76,7 @@ export default function ProjectsCarousel() {
               key={project.slug}
               project={project}
               index={index}
+              total={projects.length}
               eager={carouselNear}
               onOpen={() => setSelectedProject(project)}
             />
@@ -99,7 +106,7 @@ export default function ProjectsCarousel() {
               <div className="h-px flex-1 bg-bone/10">
                 <motion.div style={{ scaleX: scrollYProgress }} className="h-full origin-left bg-ember" />
               </div>
-              <span className="text-bone">{pad(projects.length)} projets</span>
+              <span className="text-bone">{pad(projects.length)} {projects.length > 1 ? "projets" : "projet"}</span>
             </div>
           </div>
         )}
@@ -114,19 +121,14 @@ export default function ProjectsCarousel() {
   );
 }
 
-function Intro() {
+function Intro({ index, label, title }: SectionProps) {
   return (
     <div className="flex flex-col gap-8">
-      <SectionLabel index="04">Réalisations &amp; Portfolio</SectionLabel>
+      <SectionLabel index={index}>{label}</SectionLabel>
       <RevealLines
         as="h2"
         className="text-[clamp(2.6rem,5vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.05em]"
-        lines={[
-          "Aperçu de mes",
-          <span key="accent" className="font-serif font-normal italic tracking-[-0.02em] text-ember">
-            projets récents.
-          </span>,
-        ]}
+        lines={titleLines(title)}
       />
       <p className="max-w-sm text-lg leading-relaxed text-smoke">
         Découvrez une sélection de projets web et mobiles développés avec passion et précision.
@@ -138,11 +140,13 @@ function Intro() {
 function ProjectCard({
   project,
   index,
+  total,
   eager,
   onOpen,
 }: {
-  project: Project;
+  project: ProjectCardData;
   index: number;
+  total: number;
   eager: boolean;
   onOpen: () => void;
 }) {
@@ -157,14 +161,14 @@ function ProjectCard({
     >
       <span className="relative block aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-ink-3">
         <ProjectImage
-          src={project.image}
+          image={project.image}
           title={project.title}
           fill
           // Cards are shifted by a transform, which native lazy-loading can't see coming,
           // so switch to eager once the section is within a viewport of the screen.
           loading={eager ? "eager" : "lazy"}
           sizes="(min-width: 1024px) 40vw, 82vw"
-          className="object-cover object-top transition-transform duration-[1.2s] ease-expo group-hover:scale-[1.06]"
+          className="object-cover transition-transform duration-[1.2s] ease-expo group-hover:scale-[1.06]"
         />
         <span className="absolute inset-0 bg-linear-to-t from-ink/70 via-transparent to-transparent opacity-70 transition-opacity duration-700 group-hover:opacity-100" />
         <span className="absolute left-4 top-4 flex flex-wrap gap-1.5">
@@ -182,7 +186,7 @@ function ProjectCard({
       <span className="mt-5 flex items-start justify-between gap-6">
         <span className="min-w-0">
           <span className="block font-mono text-[11px] uppercase tracking-[0.2em] text-smoke">
-            {project.specs.category} — {project.specs.year}
+            {project.category} — {project.year}
           </span>
           <span className="mt-2 block font-display text-[clamp(1.8rem,2.8vw,2.8rem)] font-bold leading-none tracking-[-0.045em] transition-colors duration-500 group-hover:text-ember">
             {keepWords(project.title)}
@@ -190,14 +194,14 @@ function ProjectCard({
           <span className="mt-2 line-clamp-2 block max-w-md text-sm text-smoke">{project.subtitle}</span>
         </span>
         <span className="font-mono text-xs text-smoke">
-          {pad(index + 1)}/{pad(projects.length)}
+          {pad(index + 1)}/{pad(total)}
         </span>
       </span>
     </button>
   );
 }
 
-function QuickView({ project, onClose }: { project: Project; onClose: () => void }) {
+function QuickView({ project, onClose }: { project: ProjectCardData; onClose: () => void }) {
   useScrollLock(true);
 
   useEffect(() => {
@@ -207,8 +211,6 @@ function QuickView({ project, onClose }: { project: Project; onClose: () => void
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [onClose]);
-
-  const liveUrl = project.url || project.specs.liveUrl;
 
   return (
     <motion.div
@@ -242,12 +244,12 @@ function QuickView({ project, onClose }: { project: Project; onClose: () => void
         </button>
 
         <div className="relative aspect-[16/9] bg-ink-3">
-          <ProjectImage src={project.image} title={project.title} fill sizes="768px" className="object-cover object-top" />
+          <ProjectImage image={project.image} title={project.title} fill sizes="768px" className="object-cover" />
         </div>
 
         <div className="p-6 sm:p-10">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-smoke">
-            {project.specs.category} — {project.specs.year}
+            {project.category} — {project.year}
           </p>
           <h3 id="quickview-title" className="mt-3 text-4xl font-bold tracking-[-0.045em] sm:text-5xl">
             {project.title}
@@ -274,9 +276,9 @@ function QuickView({ project, onClose }: { project: Project; onClose: () => void
                 <ArrowUpRight className="h-4 w-4" />
               </span>
             </Link>
-            {liveUrl ? (
+            {project.url ? (
               <a
-                href={liveUrl}
+                href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 rounded-full border border-bone/20 px-6 py-3 font-semibold transition-colors hover:border-ember hover:text-ember"

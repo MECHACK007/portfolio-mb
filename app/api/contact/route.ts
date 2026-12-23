@@ -2,8 +2,16 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { z } from "zod";
+import { escapeHtml, mailRecipient, mailSender } from "@/app/lib/mail";
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Indiquez votre nom.").max(80, "Nom trop long."),
+  email: z.string().trim().max(200).pipe(z.email("Indiquez une adresse email valide.")),
+  subject: z.string().trim().max(120).default(""),
+  message: z.string().trim().min(1, "Écrivez votre message.").max(1500, "1500 caractères au maximum."),
+  website: z.string().default(""), // champ invisible : seul un robot le remplit
+});
 
 const LOGO_CID = "logo-mb";
 
@@ -18,68 +26,29 @@ async function readLogo() {
 }
 
 export async function POST(request: Request) {
+  const parsed = contactSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+  }
+  const { name, email, subject, message, website } = parsed.data;
+  if (website) return NextResponse.json({ success: true });
+
+  // Un échec doit se voir : le visiteur peut alors écrire depuis sa propre messagerie.
+  const failure = NextResponse.json({ error: "Votre message n'a pas pu être envoyé." }, { status: 502 });
+
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    console.error("RESEND_API_KEY manquante : message de contact non envoyé.");
+    return failure;
+  }
+
   try {
-    const body = await request.json();
-    const { name, email, subject, message } = body;
-
-    if (!name || !email || !message) {
-      return NextResponse.json(
-        { error: "Le nom, l'email et le message sont obligatoires." },
-        { status: 400 }
-      );
-    }
-
-    if (!EMAIL_REGEX.test(email)) {
-      return NextResponse.json(
-        { error: "L'adresse email fournie est invalide." },
-        { status: 400 }
-      );
-    }
-
-    const apiKey = process.env.RESEND_API_KEY;
-    const toEmail = process.env.CONTACT_EMAIL_TO || "roscabangoulou@gmail.com";
-    let fromEmail = process.env.CONTACT_EMAIL_FROM || "onboarding@resend.dev";
-
-    // Auto-fallback pour Resend si le domaine n'est pas encore vérifié ou est un placeholder
-    if (fromEmail.includes("tondomaine.com") || fromEmail.includes("example.com")) {
-      fromEmail = "onboarding@resend.dev";
-    }
-
-    if (!apiKey || apiKey === "re_ta_cle_ici") {
-      console.warn("RESEND_API_KEY non configurée. Envoi simulé.");
-      return NextResponse.json(
-        {
-          success: true,
-          simulated: true,
-          message: "Message bien reçu ! (Mode démo : ajoutez votre vraie RESEND_API_KEY dans .env.local pour un envoi effectif)",
-        },
-        { status: 200 }
-      );
-    }
-
-    const isValidToEmail = !!toEmail && EMAIL_REGEX.test(toEmail);
-
-    if (!isValidToEmail) {
-      console.warn("CONTACT_EMAIL_TO non défini ou invalide. Envoi simulé.");
-      return NextResponse.json(
-        {
-          success: true,
-          simulated: true,
-          message:
-            "Message bien reçu ! (Mode démo : configurez CONTACT_EMAIL_TO dans .env.local avec une adresse email valide et utilisez une clé Resend appropriée.)",
-        },
-        { status: 200 }
-      );
-    }
-
-    const resend = new Resend(apiKey);
     const logo = await readLogo();
-
-    const { data, error } = await resend.emails.send({
-      from: `Portfolio Rosca <${fromEmail}>`,
-      to: [toEmail],
+    const { error } = await new Resend(apiKey).emails.send({
+      from: mailSender(),
+      to: [mailRecipient()],
       replyTo: email,
-      subject: subject ? `[Contact Portfolio] ${subject}` : `Nouveau message de ${name}`,
+      subject: `[Contact Portfolio] ${name}${subject ? ` : ${subject}` : ""}`.replace(/\s+/g, " "),
       attachments: logo
         ? [{ filename: "logo-mb.png", content: logo, contentType: "image/png", contentId: LOGO_CID }]
         : undefined,
@@ -100,71 +69,43 @@ export async function POST(request: Request) {
 
               <div style="margin-bottom: 16px;">
                 <strong style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">Expéditeur</strong>
-                <span style="color: #18181b; font-size: 16px; font-weight: 600;">${name}</span>
+                <span style="color: #18181b; font-size: 16px; font-weight: 600;">${escapeHtml(name)}</span>
               </div>
 
               <div style="margin-bottom: 16px;">
                 <strong style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">Email</strong>
-                <a href="mailto:${email}" style="color: #11596A; font-size: 16px; text-decoration: none; font-weight: 500;">${email}</a>
+                <a href="mailto:${escapeHtml(email)}" style="color: #11596A; font-size: 16px; text-decoration: none; font-weight: 500;">${escapeHtml(email)}</a>
               </div>
 
               ${
                 subject
                   ? `<div style="margin-bottom: 16px;">
                       <strong style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">Sujet</strong>
-                      <span style="color: #18181b; font-size: 16px;">${subject}</span>
+                      <span style="color: #18181b; font-size: 16px;">${escapeHtml(subject)}</span>
                     </div>`
                   : ""
               }
 
               <div style="margin-top: 24px;">
                 <strong style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;">Message</strong>
-                <div style="background-color: #fafafa; border: 1px solid #e4e4e7; border-left: 4px solid #11596A; border-radius: 8px; padding: 16px; color: #27272a; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${message}</div>
+                <div style="background-color: #fafafa; border: 1px solid #e4e4e7; border-left: 4px solid #11596A; border-radius: 8px; padding: 16px; color: #27272a; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(message)}</div>
               </div>
 
               <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #f4f4f5; text-align: center; font-size: 12px; color: #a1a1aa;">
-                Vous pouvez répondre directement à cet email pour contacter ${name}.
+                Vous pouvez répondre directement à cet email pour contacter ${escapeHtml(name)}.
               </div>
             </div>
           </body>
         </html>
       `,
     });
-
     if (error) {
-      console.error("Erreur d'envoi de mail Resend:", error);
-
-      const rawMsg = typeof error.message === "string" ? error.message : "";
-      const lower = rawMsg.toLowerCase();
-
-      let frenchError = "Échec de l'envoi du mail via Resend.";
-
-      if (lower.includes("testing emails to your own email address")) {
-        frenchError = "En mode test Resend, vous pouvez uniquement envoyer des emails à votre propre adresse de compte (roscabangoulou@gmail.com). Pour envoyer vers d'autres adresses, veuillez vérifier un nom de domaine sur resend.com/domains.";
-      } else if (lower.includes("invalid `to` field") || lower.includes("invalid to field")) {
-        frenchError = "Adresse destinataire invalide pour la clé Resend utilisée. Vérifiez CONTACT_EMAIL_TO dans votre fichier .env.local.";
-      } else if (lower.includes("verify a domain") || lower.includes("domain")) {
-        frenchError = "Le domaine d'expéditeur n'est pas encore vérifié sur Resend. Utilisez onboarding@resend.dev ou ajoutez votre domaine sur resend.com/domains.";
-      } else if (rawMsg) {
-        frenchError = `Erreur Resend : ${rawMsg}`;
-      }
-
-      return NextResponse.json(
-        { error: frenchError },
-        { status: 500 }
-      );
+      console.error("Erreur d'envoi Resend :", error);
+      return failure;
     }
-
-    return NextResponse.json({
-      success: true,
-      data,
-      message: "Votre message a été envoyé avec succès !",
-    });
+    return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("Erreur serveur API Contact:", err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Une erreur est survenue lors du traitement du message." },
-      { status: 500 }
-    );
+    console.error("Erreur de l'API contact :", err);
+    return failure;
   }
 }

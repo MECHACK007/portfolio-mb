@@ -9,12 +9,14 @@ import Magnetic from "@/app/components/ui/Magnetic";
 import RollText from "@/app/components/ui/RollText";
 import { EASE_EXPO, RevealLines } from "@/app/components/ui/Reveal";
 import { useIntroReady, useLocalTime } from "@/app/components/ui/hooks";
-import { CONTACT_EMAIL } from "@/app/lib/contact";
-import heroPhoto from "@/public/images/About_Rosca.webp";
+import { useSite } from "@/app/components/SiteContext";
+import { cn } from "@/app/lib/cn";
+import type { Hero as HeroContent } from "@/app/lib/content/schema";
+import { accented, titleLines } from "@/app/lib/text";
 
-const highlights = ["React et JavaScript", "Flutter et Dart", "APIs & Intégration IA"];
-
-export default function Hero() {
+export default function Hero({ content }: { content: HeroContent }) {
+  const { photo, available } = content;
+  const { email, city } = useSite();
   const ref = useRef<HTMLElement>(null);
   const ready = useIntroReady();
   const time = useLocalTime();
@@ -68,15 +70,15 @@ export default function Hero() {
         >
           <span className="flex items-center gap-2.5">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/70" />
-              <span className="relative h-2 w-2 rounded-full bg-emerald-400" />
+              {available && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/70" />}
+              <span className={cn("relative h-2 w-2 rounded-full", available ? "bg-emerald-400" : "bg-amber-400")} />
             </span>
-            <span className="text-bone">Disponible</span>
-            <span className="hidden sm:inline">— Pour de nouveaux projets</span>
+            <span className="text-bone">{content.availability}</span>
+            {content.availabilityNote && <span className="hidden sm:inline">— {content.availabilityNote}</span>}
           </span>
-          <span className="hidden md:inline">Développeur Fullstack Web &amp; Mobile</span>
+          <span className="hidden md:inline">{content.role}</span>
           <span>
-            Brazzaville <span className="text-ember">{time}</span>
+            {city} <span className="text-ember">{time}</span>
           </span>
         </motion.div>
 
@@ -87,14 +89,8 @@ export default function Hero() {
               waitIntro
               delay={0.15}
               stagger={0.11}
-              className="text-[clamp(3.1rem,9.2vw,11.5rem)] font-bold leading-[0.86] tracking-[-0.055em]"
-              lines={[
-                "Je conçois,",
-                "je développe,",
-                <span key="accent" className="font-serif font-normal italic tracking-[-0.03em] text-ember">
-                  je concrétise.
-                </span>,
-              ]}
+              className="text-[clamp(2.75rem,7.8vw,9.5rem)] font-bold leading-[0.86] tracking-[-0.055em]"
+              lines={titleLines(content.title, "font-serif font-normal italic tracking-[-0.03em] text-ember")}
             />
           </motion.div>
 
@@ -107,8 +103,9 @@ export default function Hero() {
                 initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
                 animate={ready ? { clipPath: "inset(0% 0% 0% 0%)" } : undefined}
                 transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1], delay: 0.35 }}
-                className="absolute inset-0"
+                className="absolute inset-0 bg-ink-3"
               >
+                {photo && (
                 <motion.div
                   initial={{ scale: 1.35 }}
                   animate={ready ? { scale: 1 } : undefined}
@@ -116,20 +113,23 @@ export default function Hero() {
                   className="absolute inset-0"
                 >
                   <Image
-                    src={heroPhoto}
-                    alt="Rosca — Développeur Web & Mobile"
+                    src={photo.src}
+                    alt={`Rosca — ${content.role}`}
                     fill
                     preload
                     placeholder="blur"
+                    blurDataURL={photo.blur}
                     data-hero-image
                     sizes="(min-width: 1024px) 32vw, 90vw"
-                    className="object-cover object-top"
+                    style={{ objectPosition: `${photo.x}% ${photo.y}%` }}
+                    className="object-cover"
                   />
                 </motion.div>
+                )}
                 <div className="absolute inset-0 bg-linear-to-t from-ink/75 via-transparent to-transparent" />
                 <div className="absolute inset-x-5 bottom-5 flex items-end justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-bone/85">
                   <span>Rosca MB</span>
-                  <span>Web · Mobile · IA</span>
+                  <span>{content.caption}</span>
                 </div>
               </motion.div>
             </div>
@@ -143,7 +143,7 @@ export default function Hero() {
               <Magnetic strength={0.4}>
                 <Link
                   href="/contact"
-                  aria-label="Disponible pour de nouveaux projets — me contacter"
+                  aria-label="Me contacter"
                   className="group relative flex h-28 w-28 items-center justify-center rounded-full bg-ember text-ink sm:h-36 sm:w-36"
                 >
                   <svg viewBox="0 0 100 100" aria-hidden="true" className="animate-spin-slow absolute inset-0 h-full w-full">
@@ -151,7 +151,9 @@ export default function Hero() {
                       <path id="hero-badge-circle" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" />
                     </defs>
                     <text className="fill-ink font-mono text-[8.4px] uppercase" letterSpacing="2.1">
-                      <textPath href="#hero-badge-circle">Disponible • Nouveaux projets • </textPath>
+                      <textPath href="#hero-badge-circle">
+                        {available ? "Disponible • Nouveaux projets • " : "Parlons de vous • Me contacter • "}
+                      </textPath>
                     </text>
                   </svg>
                   <ArrowDownRight className="h-8 w-8 transition-transform duration-500 ease-expo group-hover:-rotate-90" />
@@ -163,12 +165,11 @@ export default function Hero() {
 
         <div className="relative z-10 mt-12 grid gap-8 border-t border-bone/10 pt-7 lg:grid-cols-12 lg:items-center lg:gap-6">
           <motion.p {...appear(0.85)} className="max-w-md text-base leading-relaxed text-smoke lg:col-span-5">
-            Développeur <strong className="font-medium text-bone">Fullstack Web &amp; Mobile</strong> — Je façonne des
-            applications performantes, élégantes et sur-mesure pour transformer vos idées en réalité.
+            {accented(content.intro, "font-medium text-bone")}
           </motion.p>
 
           <motion.ul {...appear(0.95)} className="flex flex-wrap gap-2 lg:col-span-3">
-            {highlights.map((item) => (
+            {content.highlights.map((item) => (
               <li key={item} className="rounded-full border border-bone/15 px-3.5 py-1.5 text-xs text-bone/80">
                 {item}
               </li>
@@ -187,7 +188,7 @@ export default function Hero() {
                 </span>
               </Link>
             </Magnetic>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-sm font-semibold text-bone">
+            <a href={`mailto:${email}`} className="text-sm font-semibold text-bone">
               <span className="link-underline pb-0.5">Discutons →</span>
             </a>
           </motion.div>

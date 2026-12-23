@@ -2,9 +2,11 @@
 
 import { Check } from "lucide-react";
 import { cn } from "@/app/lib/cn";
-import { domains } from "@/app/components/sections/SkillsCircuit";
 import { RevealLines } from "@/app/components/ui/Reveal";
 import SectionLabel from "@/app/components/ui/SectionLabel";
+import { domainIcons } from "@/app/components/ui/domainIcons";
+import type { Domain } from "@/app/lib/content/schema";
+import { titleLines } from "@/app/lib/text";
 
 /** One card per domain, each in a color of the logo. */
 const tones = [
@@ -14,7 +16,7 @@ const tones = [
   { card: "bg-ink-3 text-bone", soft: "text-bone/75", line: "border-bone/20" },
 ];
 
-export default function DomainStack({ index = "03" }: { index?: string }) {
+export default function DomainStack({ index, title, domains }: { index: string; title: string; domains: Domain[] }) {
   return (
     <section className="relative py-20 sm:py-28">
       <div className="container-x">
@@ -22,12 +24,7 @@ export default function DomainStack({ index = "03" }: { index?: string }) {
         <RevealLines
           as="h2"
           className="mt-8 text-[clamp(2.4rem,5vw,5.2rem)] font-bold leading-[0.92] tracking-[-0.05em]"
-          lines={[
-            "Quatre métiers,",
-            <span key="accent" className="font-serif font-normal italic tracking-[-0.02em] text-ember">
-              un seul interlocuteur.
-            </span>,
-          ]}
+          lines={titleLines(title)}
         />
       </div>
 
@@ -35,7 +32,7 @@ export default function DomainStack({ index = "03" }: { index?: string }) {
       <div className="mt-14 space-y-3 px-2 sm:px-4 lg:space-y-10">
         {domains.map((domain, i) => {
           const tone = tones[i % tones.length];
-          const Icon = domain.icon;
+          const Icon = domainIcons[domain.icon];
           return (
             <article
               key={domain.id}
@@ -66,7 +63,7 @@ export default function DomainStack({ index = "03" }: { index?: string }) {
                   ))}
                 </ul>
                 <p className={cn("font-medium leading-relaxed", tone.soft)}>
-                  {domain.techs.map((tech) => tech.name).join(", ")}
+                  {domain.techs.join(", ")}
                 </p>
               </div>
             </article>

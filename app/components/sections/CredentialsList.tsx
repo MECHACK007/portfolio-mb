@@ -10,10 +10,11 @@ import {
   useTransform,
 } from "framer-motion";
 import { ArrowUpRight, Award, BadgeCheck, GraduationCap, RotateCw } from "lucide-react";
+import Image from "next/image";
 import { useState, type PointerEvent } from "react";
 import { EASE_EXPO } from "@/app/components/ui/Reveal";
 import { cn } from "@/app/lib/cn";
-import { badges, certificates, diplomas, type Credential } from "@/app/lib/certifications";
+import type { Credential, Diploma } from "@/app/lib/content/schema";
 
 const kinds = {
   diplome: { label: "Diplôme", plural: "Diplômes", Icon: GraduationCap },
@@ -23,28 +24,25 @@ const kinds = {
 
 type Kind = keyof typeof kinds;
 type Filter = Kind | "tous";
-type Entry = Credential & { kind: Kind };
-
-const withKind = (kind: Kind) => (item: Credential): Entry => ({ ...item, kind });
-const entries: Entry[] = [
-  ...diplomas.map(withKind("diplome")),
-  ...certificates.map(withKind("certificat")),
-  ...badges.map(withKind("badge")),
-];
-
-const filters: { id: Filter; label: string; count: number }[] = [
-  { id: "tous", label: "Tous", count: entries.length },
-  ...(Object.keys(kinds) as Kind[]).map((id) => ({
-    id,
-    label: kinds[id].plural,
-    count: entries.filter((entry) => entry.kind === id).length,
-  })),
-];
+type Entry = Omit<Diploma, "visible"> & Partial<Omit<Credential, "kind">> & { kind: Kind };
 
 const TILT = { stiffness: 220, damping: 22 };
 
 /** Page Certificats & Badges : cartes filtrables qui se retournent pour montrer le détail. */
-export default function CredentialsList() {
+export default function CredentialsList({ diplomas, credentials }: { diplomas: Diploma[]; credentials: Credential[] }) {
+  const entries: Entry[] = [
+    ...diplomas.map((item) => ({ ...item, kind: "diplome" as const })),
+    ...credentials.filter((item) => item.kind === "certificat"),
+    ...credentials.filter((item) => item.kind === "badge"),
+  ];
+  const filters: { id: Filter; label: string; count: number }[] = [
+    { id: "tous", label: "Tous", count: entries.length },
+    ...(Object.keys(kinds) as Kind[]).map((id) => ({
+      id,
+      label: kinds[id].plural,
+      count: entries.filter((entry) => entry.kind === id).length,
+    })),
+  ];
   const [filter, setFilter] = useState<Filter>("tous");
   const visible = entries.filter((entry) => filter === "tous" || entry.kind === filter);
 
@@ -88,7 +86,7 @@ export default function CredentialsList() {
           <AnimatePresence mode="popLayout">
             {visible.map((item) => (
               <motion.li
-                key={`${item.kind}-${item.title}`}
+                key={item.id}
                 layout
                 initial={{ opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -160,9 +158,20 @@ function CredentialCard({ item }: { item: Entry }) {
               className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
             />
             <div className="relative flex items-start justify-between gap-4">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ember text-ink">
-                <Icon aria-hidden="true" className="h-6 w-6" />
-              </span>
+              {item.image ? (
+                <Image
+                  src={item.image.src}
+                  width={item.image.width}
+                  height={item.image.height}
+                  alt=""
+                  sizes="200px"
+                  className="h-28 w-auto max-w-[70%] rounded-xl object-contain object-left"
+                />
+              ) : (
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ember text-ink">
+                  <Icon aria-hidden="true" className="h-6 w-6" />
+                </span>
+              )}
               <span className="text-sm text-smoke">{item.date}</span>
             </div>
             <div className="relative mt-auto pt-12">

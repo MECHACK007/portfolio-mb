@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { sendModerationEmail } from "@/app/lib/reviewEmail";
-import { createReview, hasDatabase, setReviewStatus } from "@/app/lib/reviews";
+import { hasDatabase } from "@/app/lib/db";
+import { createReview } from "@/app/lib/reviews";
 
 export type ReviewFormState = { status: "idle" | "sent" | "error"; message?: string };
 
@@ -35,30 +35,18 @@ export async function submitReview(_prev: ReviewFormState, formData: FormData): 
     return unavailable;
   }
 
-  let token: string | null;
   try {
-    token = await createReview(parsed.data);
+    if (!(await createReview(parsed.data))) return unavailable;
   } catch (err) {
     console.error("Avis non enregistré :", err);
     return unavailable;
   }
-  if (!token) return unavailable;
 
   try {
-    await sendModerationEmail(parsed.data, token);
+    await sendModerationEmail(parsed.data);
   } catch (err) {
     // L'avis est déjà en base : l'échec de l'email ne concerne pas le visiteur.
     console.error("Avis enregistré, mais email de modération non envoyé :", err);
   }
   return { status: "sent" };
-}
-
-/** Le jeton secret reçu par email tient lieu d'autorisation. */
-export async function moderateReview(formData: FormData) {
-  const token = z.uuid().parse(formData.get("token"));
-  const status = z.enum(["published", "rejected"]).parse(formData.get("status"));
-  await setReviewStatus(token, status);
-  revalidatePath("/");
-  revalidatePath("/temoignage");
-  revalidatePath("/temoignage/moderation");
 }

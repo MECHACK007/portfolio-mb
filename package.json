@@ -24,6 +24,7 @@
     "react-hook-form": "^7.83.0",
     "reading-time": "^1.5.0",
     "resend": "^6.18.1",
+    "sharp": "^0.34.5",
     "tailwind-merge": "^3.6.0",
     "zod": "^4.4.3"
   },

@@ -1,12 +1,14 @@
 import LegalPage from "@/app/components/ui/LegalPage";
-import { CONTACT_EMAIL } from "@/app/lib/contact";
+import { getSite } from "@/app/lib/content";
 
 export const metadata = {
   title: "Politique de confidentialité — Rosca",
   description: "Quelles données ce site utilise, pourquoi, et comment exercer vos droits.",
 };
 
-export default function ConfidentialitePage() {
+export default async function ConfidentialitePage() {
+  const { settings } = await getSite();
+
   return (
     <LegalPage
       crumb="Confidentialité"
@@ -23,7 +25,7 @@ export default function ConfidentialitePage() {
           content: (
             <p>
               Bangoulou Nzaou Mechack Rosca (Rosca MB), à Brazzaville (République du Congo), est responsable des données décrites ici. Contact :{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+              <a href={`mailto:${settings.email}`}>{settings.email}</a>.
             </p>
           ),
         },
@@ -38,19 +40,19 @@ export default function ConfidentialitePage() {
                 l&apos;avis et à vous répondre.
               </li>
               <li>
-                <strong>Message de contact envoyé par WhatsApp :</strong>{" "}
-                le texte est préparé dans votre
-                navigateur, puis WhatsApp s&apos;ouvre. Je ne reçois rien tant que vous ne l&apos;envoyez pas
-                vous-même. Je vois alors votre numéro et le contenu du message.
+                <strong>Formulaire de contact :</strong>{" "}
+                votre nom, votre email, le type de projet et votre message. Ils me sont envoyés par email et ne sont pas
+                enregistrés sur le site.
               </li>
               <li>
-                <strong>Emails :</strong>{" "}
-                votre adresse et le contenu de votre message.
+                <strong>Emails et messages WhatsApp :</strong>{" "}
+                votre adresse ou votre numéro, et le contenu de votre message.
               </li>
               <li>
                 <strong>Données techniques :</strong>{" "}
                 l&apos;hébergeur peut enregistrer votre adresse IP, votre
-                navigateur et les pages demandées pour faire fonctionner et sécuriser le site.
+                navigateur et les pages demandées pour faire fonctionner et sécuriser le site. Une tentative de connexion à
+                l&apos;espace d&apos;administration est journalisée 90 jours environ, avec l&apos;adresse IP.
               </li>
             </ul>
           ),
@@ -69,7 +71,7 @@ export default function ConfidentialitePage() {
           content: (
             <p>
               Le site est hébergé par Vercel, aux États-Unis. Les avis sont conservés par un hébergeur de base de données et
-              me sont signalés par email grâce au service Resend. Les échanges WhatsApp passent par le service de Meta. Ces
+              me sont signalés par email. Ces emails et ceux du formulaire de contact passent par le service Resend. Les échanges WhatsApp passent par le service de Meta. Ces
               entreprises peuvent traiter des données hors de votre pays, selon leurs propres politiques de
               confidentialité.
             </p>
@@ -89,7 +91,7 @@ export default function ConfidentialitePage() {
           title: "Cookies et stockage",
           content: (
             <p>
-              Le site n&apos;utilise pas de cookies. Il garde seulement une information dans le stockage de session de
+              Le site n&apos;utilise pas de cookies pour les visiteurs. Il garde seulement une information dans le stockage de session de
               votre navigateur, pour ne pas rejouer l&apos;animation d&apos;introduction. Elle s&apos;efface à la
               fermeture de l&apos;onglet.
             </p>
@@ -100,7 +102,7 @@ export default function ConfidentialitePage() {
           content: (
             <p>
               Vous pouvez demander à consulter, corriger ou supprimer vos données, ou vous opposer à leur utilisation,
-              en écrivant à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Vous pouvez aussi saisir
+              en écrivant à <a href={`mailto:${settings.email}`}>{settings.email}</a>. Vous pouvez aussi saisir
               l&apos;autorité de protection des données compétente dans votre pays.
             </p>
           ),

@@ -74,24 +74,24 @@ export function FadeIn({ children, className, delay = 0, y = 36 }: FadeInProps) 
 }
 
 type ScrollTextProps = {
+  /** Les passages entre *astérisques* sont mis en couleur. */
   text: string;
   className?: string;
-  highlight?: string[];
 };
 
 /** Paragraph whose words light up one after another as it scrolls through the viewport. */
-export function ScrollText({ text, className, highlight = [] }: ScrollTextProps) {
+export function ScrollText({ text, className }: ScrollTextProps) {
   const ref = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.5"] });
-  const words = text.split(" ");
-  const accents = new Set(highlight.map((h) => h.toLowerCase()));
+  const words = text
+    .split("*")
+    .flatMap((part, index) => (part.match(/\S+\s*/g) ?? []).map((word) => ({ word, accent: index % 2 === 1 })));
 
   return (
     <p ref={ref} className={cn("flex flex-wrap", className)}>
-      {words.map((word, index) => {
+      {words.map(({ word, accent }, index) => {
         const start = index / words.length;
         const end = start + 1 / words.length;
-        const accent = accents.has(word.toLowerCase().replace(/[.,:;!?]/g, ""));
         return (
           <ScrollWord key={index} progress={scrollYProgress} range={[start, end]} accent={accent}>
             {word}
@@ -115,7 +115,7 @@ function ScrollWord({
 }) {
   const opacity = useTransform(progress, range, [0.16, 1]);
   return (
-    <motion.span style={{ opacity }} className={cn("mr-[0.26em]", accent && "text-ember")}>
+    <motion.span style={{ opacity }} className={cn("whitespace-pre", accent && "text-ember")}>
       {children}
     </motion.span>
   );

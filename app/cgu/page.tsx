@@ -1,13 +1,15 @@
 import Link from "next/link";
 import LegalPage from "@/app/components/ui/LegalPage";
-import { CONTACT_EMAIL } from "@/app/lib/contact";
+import { getSite } from "@/app/lib/content";
 
 export const metadata = {
   title: "Conditions générales d'utilisation — Rosca",
   description: "Les règles d'utilisation du portfolio de Rosca MB.",
 };
 
-export default function CguPage() {
+export default async function CguPage() {
+  const { settings } = await getSite();
+
   return (
     <LegalPage
       crumb="CGU"
@@ -88,7 +90,7 @@ export default function CguPage() {
             <p>
               Ces conditions sont soumises au droit de la République du Congo, sans priver les consommateurs des
               protections obligatoires de leur pays. En cas de désaccord, écrivez d&apos;abord à{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> pour chercher une solution amiable.
+              <a href={`mailto:${settings.email}`}>{settings.email}</a> pour chercher une solution amiable.
             </p>
           ),
         },

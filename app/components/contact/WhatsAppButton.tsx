@@ -5,12 +5,14 @@ import { MessageCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useIntroReady, useMediaQuery } from "@/app/components/ui/hooks";
+import { useSite } from "@/app/components/SiteContext";
 import { whatsappUrl } from "@/app/lib/contact";
 
 const DEFAULT_MESSAGE = "Bonjour, je vous contacte depuis votre portfolio.";
 
 export default function WhatsAppButton() {
   const pathname = usePathname();
+  const { whatsapp } = useSite();
   const ready = useIntroReady();
   const isDesktop = useMediaQuery("(hover: hover) and (pointer: fine)");
   const prefersReducedMotion = useReducedMotion();
@@ -35,7 +37,7 @@ export default function WhatsAppButton() {
         )}
 
         <motion.a
-          href={whatsappUrl(DEFAULT_MESSAGE)}
+          href={whatsappUrl(whatsapp, DEFAULT_MESSAGE)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Contacter via WhatsApp"

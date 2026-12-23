@@ -1,5 +1,7 @@
 import ContactForm from "@/app/components/contact/ContactForm";
 import PageHero from "@/app/components/ui/PageHero";
+import { getSite } from "@/app/lib/content";
+import { titleLines } from "@/app/lib/text";
 import { FadeIn } from "@/app/components/ui/Reveal";
 
 export const metadata = {
@@ -7,21 +9,18 @@ export const metadata = {
   description: "Prêt à démarrer votre prochain projet ? Contactez Rosca pour un échange direct et réactif.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const content = (await getSite()).pages.contact;
+
   return (
     <>
       <PageHero
         index="01"
         eyebrow="Contact Direct"
         crumb="Contact"
-        lines={[
-          "Parlons de votre",
-          <span key="accent" className="font-serif font-normal italic tracking-[-0.02em] text-ember">
-            prochain projet.
-          </span>,
-        ]}
-        description="Complétez le message ci-dessous, avec un cahier des charges précis ou juste une idée. Je vous réponds en moins de 24 heures."
-        highlights={["Temps de réponse : < 24h", "Disponible en Remote & Hybride"]}
+        lines={titleLines(content.title)}
+        description={content.description}
+        highlights={content.highlights}
       />
 
       <section className="container-x pb-24 sm:pb-36">

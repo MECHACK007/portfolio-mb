@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/app/lib/cn";
-import { toolCategories, tools, type Tool, type ToolCategory } from "@/app/lib/tools";
+import { toolCategories, type Tool, type ToolCategory } from "@/app/lib/content/tools";
+import { titleLines } from "@/app/lib/text";
 import { FadeIn, RevealLines } from "@/app/components/ui/Reveal";
 import SectionLabel from "@/app/components/ui/SectionLabel";
 
@@ -15,7 +16,7 @@ function sizeFor(weight: number) {
   return "text-[clamp(1.4rem,2.5vw,2.3rem)]";
 }
 
-export default function ToolWall({ index = "02" }: { index?: string }) {
+export default function ToolWall({ index, title, tools }: { index: string; title: string; tools: Tool[] }) {
   const [category, setCategory] = useState<ToolCategory | null>(null);
   const [active, setActive] = useState<Tool>(tools[0]);
 
@@ -32,12 +33,7 @@ export default function ToolWall({ index = "02" }: { index?: string }) {
           <RevealLines
             as="h2"
             className="text-[clamp(2.4rem,5vw,5.2rem)] font-bold leading-[0.92] tracking-[-0.05em]"
-            lines={[
-              "Des outils,",
-              <span key="accent" className="font-serif font-normal italic tracking-[-0.02em] text-ember">
-                et des preuves.
-              </span>,
-            ]}
+            lines={titleLines(title)}
           />
           <p className="max-w-sm text-smoke">
             Plus un nom est grand, plus je m&apos;en suis servi dans les projets de ce portfolio. Choisissez-en un pour
@@ -46,7 +42,7 @@ export default function ToolWall({ index = "02" }: { index?: string }) {
         </div>
 
         <div role="group" aria-label="Filtrer les outils" className="mt-10 flex flex-wrap gap-2">
-          {[{ id: null, name: "Tout" }, ...toolCategories].map((item) => (
+          {[{ id: null, name: "Tout" }, ...toolCategories.filter(({ id }) => tools.some((tool) => tool.category === id))].map((item) => (
             <button
               key={item.name}
               type="button"

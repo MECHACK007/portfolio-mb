@@ -5,29 +5,31 @@ import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue 
 import { ArrowUpRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { cn } from "@/app/lib/cn";
-import { projects as allProjects, type Project } from "@/app/lib/projects";
+import type { Project as FullProject } from "@/app/lib/content/schema";
 import ProjectImage from "@/app/components/ui/ProjectImage";
 import { EASE_EXPO, FadeIn } from "@/app/components/ui/Reveal";
 import RollText from "@/app/components/ui/RollText";
 import { useLenis } from "@/app/components/ui/SmoothScroll";
 
-const hasScreenshot = (project: Project) => typeof project.image !== "string";
+type Project = Pick<FullProject, "slug" | "title" | "description" | "image" | "color" | "tags">;
+type ListProps = { projects: Project[] };
 
-// Projects still waiting for a screenshot come last.
-const projects = [...allProjects.filter(hasScreenshot), ...allProjects.filter((project) => !hasScreenshot(project))];
-const steps = Math.max(1, projects.length - 1);
+export default function ProjectStage({ projects: all }: ListProps) {
+  // Projects still waiting for a screenshot come last.
+  const projects = [...all.filter((project) => project.image), ...all.filter((project) => !project.image)];
+  if (!projects.length) return null;
 
-export default function ProjectStage() {
   return (
     <>
-      <PinnedStage />
-      <ProjectList />
+      <PinnedStage projects={projects} />
+      <ProjectList projects={projects} />
     </>
   );
 }
 
 /** Desktop: the stage stays put while each screenshot wipes over the previous one. */
-function PinnedStage() {
+function PinnedStage({ projects }: ListProps) {
+  const steps = Math.max(1, projects.length - 1);
   const ref = useRef<HTMLElement>(null);
   const lenisRef = useLenis();
   const [active, setActive] = useState(0);
@@ -57,7 +59,7 @@ function PinnedStage() {
             key={project.slug}
             aria-hidden="true"
             style={{
-              background: `radial-gradient(75% 90% at 72% 38%, ${project.color ?? "#227788"}, transparent 72%)`,
+              background: `radial-gradient(75% 90% at 72% 38%, ${project.color}, transparent 72%)`,
             }}
             className={cn(
               "pointer-events-none absolute inset-0 transition-opacity duration-1000",
@@ -112,7 +114,7 @@ function PinnedStage() {
             className="relative col-span-9 ml-auto block aspect-[1905/911] w-full max-w-[116vh] overflow-hidden rounded-2xl bg-ink-2 shadow-[0_50px_120px_-30px_rgba(0,0,0,0.75)]"
           >
             {projects.map((project, index) => (
-              <Slide key={project.slug} project={project} index={index} progress={scrollYProgress} />
+              <Slide key={project.slug} project={project} index={index} steps={steps} progress={scrollYProgress} />
             ))}
           </Link>
         </div>
@@ -148,7 +150,17 @@ function PinnedStage() {
   );
 }
 
-function Slide({ project, index, progress }: { project: Project; index: number; progress: MotionValue<number> }) {
+function Slide({
+  project,
+  index,
+  steps,
+  progress,
+}: {
+  project: Project;
+  index: number;
+  steps: number;
+  progress: MotionValue<number>;
+}) {
   // The wipe is centered between two stops, leaving each project still for a while.
   // Function form on purpose: the range form is handed to a native scroll timeline, which drops the end state.
   const covered = () => Math.min(1, Math.max(0, (progress.get() * steps - (index - 0.8)) / 0.6));
@@ -167,25 +179,25 @@ function Slide({ project, index, progress }: { project: Project; index: number; 
 /** Fills the wide frame without cutting the interface: portrait shots sit whole over a blurred copy of themselves. */
 function Screenshot({ project, sizes }: { project: Project; sizes: string }) {
   const { image, title } = project;
-  if (typeof image === "string") return <ProjectImage src="" title={title} />;
+  if (!image) return <ProjectImage image={null} title={title} />;
   if (image.height <= image.width) {
-    return <ProjectImage src={image} title={title} fill sizes={sizes} className="object-cover object-top" />;
+    return <ProjectImage image={image} title={title} fill sizes={sizes} className="object-cover" />;
   }
   return (
     <>
-      <ProjectImage src={image} title={title} alt="" fill sizes="200px" className="scale-125 object-cover blur-2xl" />
+      <ProjectImage image={image} title={title} alt="" fill sizes="200px" className="scale-125 object-cover blur-2xl" />
       <div
         style={{ aspectRatio: `${image.width} / ${image.height}` }}
         className="absolute inset-y-0 left-1/2 max-w-full -translate-x-1/2 [mask-image:linear-gradient(to_right,transparent,black_16%,black_84%,transparent)]"
       >
-        <ProjectImage src={image} title={title} fill sizes="40vw" className="object-cover" />
+        <ProjectImage image={image} title={title} fill sizes="40vw" className="object-cover" />
       </div>
     </>
   );
 }
 
 /** Small screens: same content, plain vertical flow. */
-function ProjectList() {
+function ProjectList({ projects }: ListProps) {
   return (
     <section aria-label="Projets" className="container-x space-y-20 pb-24 lg:hidden">
       {projects.map((project) => (
@@ -193,12 +205,12 @@ function ProjectList() {
           <Link href={`/portfolio/${project.slug}`} className="block">
             <div
               className="relative overflow-hidden rounded-2xl"
-              style={{ boxShadow: `0 30px 90px -20px ${project.color ?? "#227788"}99` }}
+              style={{ boxShadow: `0 30px 90px -20px ${project.color}99` }}
             >
               <div
                 className={cn(
                   "relative",
-                  typeof project.image !== "string" && project.image.height > project.image.width
+                  project.image && project.image.height > project.image.width
                     ? "aspect-[4/5]"
                     : "aspect-[1905/911]"
                 )}

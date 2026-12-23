@@ -3,10 +3,13 @@
 import { Mail, MessageCircle } from "lucide-react";
 import Magnetic from "@/app/components/ui/Magnetic";
 import { FadeIn, RevealLines } from "@/app/components/ui/Reveal";
-import { CONTACT_EMAIL, whatsappUrl } from "@/app/lib/contact";
+import { useSite } from "@/app/components/SiteContext";
+import { whatsappUrl } from "@/app/lib/contact";
+import { ACCENT, titleLines } from "@/app/lib/text";
 
 export default function FinalCTA() {
-  const waHref = whatsappUrl("Bonjour Rosca, j'ai un projet web/mobile à vous soumettre.");
+  const { email, whatsapp, ctaTitle, ctaText } = useSite();
+  const waHref = whatsappUrl(whatsapp, "Bonjour Rosca, j'ai un projet web/mobile à vous soumettre.");
 
   return (
     <section className="relative px-2 py-2 sm:px-4 sm:py-4">
@@ -32,22 +35,16 @@ export default function FinalCTA() {
           <RevealLines
             as="h2"
             className="mt-12 text-[clamp(2.7rem,8.4vw,9.5rem)] font-bold leading-[0.88] tracking-[-0.055em]"
-            lines={[
-              "Un projet en tête ?",
-              <span key="accent">
-                Concrétisons-le <span className="font-serif font-normal italic tracking-[-0.02em]">ensemble.</span>
-              </span>,
-            ]}
+            lines={titleLines(ctaTitle, ACCENT)}
           />
 
           <div className="mt-16 grid items-end gap-12 lg:grid-cols-12">
             <FadeIn className="lg:col-span-6">
               <p className="max-w-md text-lg leading-relaxed text-ink/80">
-                Un besoin web, mobile ou une intégration sur-mesure&nbsp;? Je réponds rapidement avec une analyse claire et une
-                proposition adaptée à vos objectifs.
+                {ctaText}
               </p>
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
+                href={`mailto:${email}`}
                 className="mt-8 inline-flex items-center gap-3 font-display text-xl font-semibold tracking-tight sm:text-2xl"
               >
                 <Mail className="h-5 w-5" />

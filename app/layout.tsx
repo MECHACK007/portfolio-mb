@@ -7,6 +7,10 @@ import WhatsAppButton from "@/app/components/contact/WhatsAppButton";
 import InitialPreloader from "@/app/components/ui/InitialPreloader";
 import SmoothScroll from "@/app/components/ui/SmoothScroll";
 import Cursor from "@/app/components/ui/Cursor";
+import { SiteProvider } from "@/app/components/SiteContext";
+import SiteChrome from "@/app/components/layout/SiteChrome";
+import { getSite } from "@/app/lib/content";
+import { introScript } from "@/app/lib/introScript";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
@@ -19,24 +23,25 @@ const serif = Instrument_Serif({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Rosca — Développeur Fullstack",
-  description:
-    "Portfolio de Rosca MB, développeur fullstack web & mobile : applications React, Next.js, Flutter, APIs et intégrations IA sur-mesure.",
-};
+// Le menu et le pied de page viennent de la base : ce délai couvre une base injoignable au moment du build.
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getSite();
+  return { title: settings.seoTitle, description: settings.seoDescription };
+}
 
 export const viewport: Viewport = {
   themeColor: "#06181d",
 };
 
-// Runs before paint so returning visitors never see a flash of the intro curtain.
-const introScript = `try{if(sessionStorage.getItem("portfolio_intro_loaded")){document.documentElement.dataset.intro="seen"}}catch(e){}`;
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { settings, home } = await getSite();
+
   return (
     <html
       lang="fr"
@@ -47,15 +52,21 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body>
-        <SmoothScroll>
-          <InitialPreloader />
-          <Cursor />
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <WhatsAppButton />
-          <div className="grain" aria-hidden="true" />
-        </SmoothScroll>
+        <SiteProvider value={{ ...settings, ctaTitle: home.ctaTitle, ctaText: home.ctaText }}>
+          <SmoothScroll>
+            <SiteChrome>
+              <InitialPreloader />
+              <Cursor />
+              <Header />
+            </SiteChrome>
+            <main>{children}</main>
+            <SiteChrome>
+              <Footer />
+              <WhatsAppButton />
+            </SiteChrome>
+            <div className="grain" aria-hidden="true" />
+          </SmoothScroll>
+        </SiteProvider>
       </body>
     </html>
   );

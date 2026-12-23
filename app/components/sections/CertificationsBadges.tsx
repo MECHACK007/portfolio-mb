@@ -2,13 +2,15 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Award, BadgeCheck, Hash, ShieldCheck, Timer, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FadeIn, RevealLines, EASE_EXPO } from "@/app/components/ui/Reveal";
 import SectionLabel from "@/app/components/ui/SectionLabel";
 import { useScrollLock } from "@/app/components/ui/SmoothScroll";
 import { cn } from "@/app/lib/cn";
-import { badges, certificates, type Credential } from "@/app/lib/certifications";
+import type { Credential } from "@/app/lib/content/schema";
+import { titleLines, type SectionProps } from "@/app/lib/text";
 
 const HEX = "polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)";
 
@@ -30,7 +32,9 @@ function MoreButton({ onClick, label, className }: { onClick: () => void; label:
   );
 }
 
-export default function CertificationsBadges({ index = "04" }: { index?: string }) {
+export default function CertificationsBadges({ index, label, title, items }: SectionProps & { items: Credential[] }) {
+  const certificates = items.filter((item) => item.kind === "certificat");
+  const badges = items.filter((item) => item.kind === "badge");
   const certCount = certificates.length;
   const badgeCount = badges.length;
   const [selected, setSelected] = useState<Selected>(null);
@@ -56,16 +60,11 @@ export default function CertificationsBadges({ index = "04" }: { index?: string 
       <div className="container-x relative">
         <div className="grid items-end gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <SectionLabel index={index}>Certificats &amp; Badges</SectionLabel>
+            <SectionLabel index={index}>{label}</SectionLabel>
             <RevealLines
               as="h2"
               className="mt-8 text-[clamp(2.4rem,5vw,5rem)] font-bold leading-[0.9] tracking-[-0.05em]"
-              lines={[
-                "Preuves de",
-                <span key="accent" className="font-serif font-normal italic tracking-[-0.02em] text-ember">
-                  savoir-faire.
-                </span>,
-              ]}
+              lines={titleLines(title)}
             />
           </div>
         </div>
@@ -79,7 +78,7 @@ export default function CertificationsBadges({ index = "04" }: { index?: string 
 
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {certificates.map((cert, i) => (
-                <FadeIn key={cert.title} delay={i * 0.08} className="h-full">
+                <FadeIn key={cert.id} delay={i * 0.08} className="h-full">
                   <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-bone/10 bg-ink p-7">
                     <span
                       aria-hidden="true"
@@ -137,13 +136,17 @@ export default function CertificationsBadges({ index = "04" }: { index?: string 
 
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
           {badges.map((badge, i) => (
-                <FadeIn key={badge.title} delay={i * 0.06}>
+                <FadeIn key={badge.id} delay={i * 0.06}>
                   <div className="group flex flex-col items-center">
                     <div
                       className="relative flex h-32 w-32 items-center justify-center bg-linear-to-br from-ember to-ember-deep transition-transform duration-700 ease-expo group-hover:-translate-y-2 group-hover:rotate-6 sm:h-36 sm:w-36"
                       style={{ clipPath: HEX }}
                     >
-                      <BadgeCheck className="h-10 w-10 text-ink" />
+                      {badge.image ? (
+                        <Image src={badge.image.src} alt="" fill sizes="144px" className="object-cover" />
+                      ) : (
+                        <BadgeCheck className="h-10 w-10 text-ink" />
+                      )}
                     </div>
                     <p className="mt-5 text-center text-sm font-semibold">{badge.title}</p>
                     <p className="mt-0.5 text-center font-mono text-[11px] text-smoke">
@@ -195,10 +198,14 @@ export default function CertificationsBadges({ index = "04" }: { index?: string 
               <div className="flex items-center gap-4 pr-12">
                 {selected.kind === "Badge" ? (
                   <div
-                    className="flex h-20 w-20 shrink-0 items-center justify-center bg-linear-to-br from-ember to-ember-deep"
+                    className="relative flex h-20 w-20 shrink-0 items-center justify-center bg-linear-to-br from-ember to-ember-deep"
                     style={{ clipPath: HEX }}
                   >
-                    <BadgeCheck className="h-8 w-8 text-ink" />
+                    {selected.item.image ? (
+                      <Image src={selected.item.image.src} alt="" fill sizes="80px" className="object-cover" />
+                    ) : (
+                      <BadgeCheck className="h-8 w-8 text-ink" />
+                    )}
                   </div>
                 ) : (
                   <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-ember text-ink">
@@ -214,6 +221,19 @@ export default function CertificationsBadges({ index = "04" }: { index?: string 
               <p className="mt-2 text-smoke">
                 Délivré par <span className="text-bone">{selected.item.issuer}</span> · {selected.item.date}
               </p>
+
+              {selected.kind === "Certificat" && selected.item.image && (
+                <Image
+                  src={selected.item.image.src}
+                  width={selected.item.image.width}
+                  height={selected.item.image.height}
+                  alt={`Certificat : ${selected.item.title}`}
+                  placeholder="blur"
+                  blurDataURL={selected.item.image.blur}
+                  sizes="(min-width: 640px) 30rem, 90vw"
+                  className="mt-6 h-auto w-full rounded-2xl"
+                />
+              )}
 
               {selected.item.description && (
                 <p className="mt-6 leading-relaxed text-bone/80">{selected.item.description}</p>

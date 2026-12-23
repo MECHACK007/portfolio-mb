@@ -48,7 +48,10 @@ Ce document regroupe **absolument tout** ce qu'il faut savoir, retenir et mainte
 
 ```text
 portfolio-mb/
+├── proxy.ts                          # En-têtes de sécurité de l'espace admin
+├── supabase/migrations/              # Tables à créer dans Supabase
 ├── app/
+│   ├── e/[acces]/                                  # Espace admin (contenu, avis, sécurité)
 │   ├── api/
 │   │   └── contact/
 │   │       └── route.ts              # Route API d'envoi de mail via Resend
@@ -79,7 +82,8 @@ portfolio-mb/
 │   ├── contact/
 │   │   └── page.tsx                  # Page de contact complète
 │   ├── lib/
-│   │   ├── projects.ts               # Base de données locale des projets
+│   │   ├── content/                  # Contenu du site : schémas, valeurs d'origine, lecture et publication
+│   │   ├── media.ts                  # Photos et PDF envoyés depuis l'admin
 │   │   ├── reviews.ts                # Avis clients (base Postgres)
 │   │   └── reviewEmail.ts            # Email de modération d'un avis
 │   ├── portfolio/
@@ -87,8 +91,7 @@ portfolio-mb/
 │   │   │   └── page.tsx              # Page de détail dynamique d'un projet
 │   │   └── page.tsx                  # Galerie complète des projets
 │   ├── temoignage/
-│   │   ├── actions.ts                # Dépôt et modération d'un avis
-│   │   ├── moderation/page.tsx       # Page « publier / refuser » (lien secret reçu par email)
+│   │   ├── actions.ts                # Dépôt d'un avis
 │   │   └── page.tsx                  # Avis publiés et formulaire
 │   ├── globals.css                   # Animation CSS, variables de couleurs et styles globaux
 │   ├── layout.tsx                    # Layout principal englobant Header, Footer, Preloader
@@ -120,7 +123,7 @@ portfolio-mb/
 
 3. **Message de Contact (`/contact`)** :
    * Le visiteur complète un message (nom, type de besoin, idée) avec aperçu en direct.
-   * Le bouton ouvre WhatsApp avec le texte déjà rédigé ; aucune adresse email n'est demandée ni affichée.
+   * Le bouton envoie le message par email à Rosca, qui peut répondre directement au visiteur.
 
 ---
 
@@ -141,7 +144,7 @@ Deux systèmes complémentaires assurent une expérience visuelle mémorable :
 
 ## 6. SYSTÈME DE CONTACT & RESEND EMAIL
 
-La page `/contact` passe par WhatsApp (`app/components/contact/ContactForm.tsx`). La route `/api/contact`, connectée au service **Resend**, est conservée mais n'est plus appelée par le site.
+Le formulaire de `/contact` (`app/components/contact/ContactForm.tsx`) appelle la route `/api/contact`, connectée au service **Resend**. En cas d'échec, le visiteur peut écrire depuis sa propre messagerie.
 
 * **Route API** : `app/api/contact/route.ts`
 * **Sécurité & Validation** : Vérification du format email et des champs obligatoires.
@@ -153,13 +156,47 @@ La page `/contact` passe par WhatsApp (`app/components/contact/ContactForm.tsx`)
 
 ### Avis clients
 
-1. Un visiteur dépose son avis sur `/temoignage` : il est enregistré dans la table `reviews` avec le statut `pending`.
-2. Rosca reçoit un email avec un lien secret vers `/temoignage/moderation`, pour publier ou refuser. Le même lien sert à retirer l'avis plus tard.
-3. Seuls les avis `published` apparaissent sur le site.
+1. Un visiteur dépose son avis sur `/temoignage` : il est enregistré avec le statut `pending`.
+2. Rosca reçoit un email et décide dans l'espace admin : publier, refuser, retirer ou supprimer.
+3. Seuls les avis `published` apparaissent sur le site. Sans base configurée, le formulaire propose WhatsApp.
 
-La table se crée toute seule au premier avis. Si l'email n'arrive pas, l'avis reste en base : il suffit de passer `status` à `published` et de renseigner `published_at` (le site se met à jour dans l'heure). Sans `DATABASE_URL`, le formulaire propose WhatsApp.
+### Espace admin (accessible par le « © » du pied de page)
 
-**Créer la base** : dans Vercel, projet → **Storage** → **Create Database** → **Neon**, puis relier la base au projet. `DATABASE_URL` est ajoutée automatiquement ; redéployez ensuite.
+Son adresse est `/e/<NEXT_PUBLIC_ADMIN_SLUG>`. Cette variable (au moins 12 lettres minuscules ou chiffres) se règle dans `.env.local` et dans Vercel, jamais dans le code. Après un changement, reconstruire le site. Sans elle, l'espace admin répond 404.
+
+**Connexion** : email et mot de passe, puis code à 6 chiffres d'une application d'authentification (obligatoire).
+
+**Mise en place de Supabase**
+1. Créer un projet sur [supabase.com](https://supabase.com).
+2. **SQL Editor** : exécuter dans l'ordre `supabase/migrations/20261223000000_admin_et_avis.sql`, puis `supabase/migrations/20261223120000_contenu_du_site.sql`.
+3. **Authentication → Sign In / Providers** : désactiver les nouvelles inscriptions (« Allow new users to sign up »).
+4. **Authentication → Users → Add user** : créer le compte admin, email confirmé, avec un mot de passe long et unique.
+5. Renseigner `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `ADMIN_EMAIL` et `NEXT_PUBLIC_ADMIN_SLUG` dans `.env.local` et dans Vercel.
+6. Se connecter **tout de suite** : la première connexion relie l'application d'authentification. Garder une copie de la clé affichée.
+
+**Gérer le contenu**
+
+| Rubrique | Ce qu'on y modifie |
+| :--- | :--- |
+| Accueil, À propos | Photos, titres, textes, CV |
+| Parcours pro, Diplômes, Certificats & badges | Ajout, ordre, visibilité, images et liens de vérification |
+| Projets, Technologies, Domaines | Fiches, captures, liens |
+| Sections de l'accueil, Textes des pages, Coordonnées | Ordre et visibilité des sections, titres, réseaux, référencement |
+
+* Rien ne change sur le site avant **Publier**. Les 15 dernières versions de chaque rubrique restent dans **Historique**.
+* Dans un titre, `*mot*` met le mot en italique coloré.
+* Images et PDF : 4 Mo maximum, enregistrés dans la table `media`.
+* Tant qu'une rubrique n'a pas été publiée, ou si la base ne répond pas, le site affiche les textes d'origine de `app/lib/content/defaults.ts` et `defaultLists.ts`.
+
+**Protections**
+* Supabase vérifie mot de passe et code depuis le serveur ; aucun jeton Supabase n'arrive dans le navigateur.
+* Session dans un cookie `HttpOnly`, `Secure`, `SameSite=Strict`, dont la base ne garde que l'empreinte.
+* Déconnexion après 30 min d'inactivité et au bout de 8 h ; sessions révocables à distance.
+* 5 mots de passe faux par adresse IP en 15 min, 5 codes faux par connexion, 10 par heure au total.
+* Email d'alerte à chaque connexion réussie, et si quelqu'un a le mot de passe mais pas le code.
+* Journal des activités, politique de sécurité du contenu (CSP) stricte, tables fermées à l'API publique de Supabase (RLS).
+
+**Téléphone perdu** : dans le SQL Editor de Supabase, `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'ADMIN_EMAIL');`, puis se reconnecter aussitôt. Le compte Supabase permet donc de tout contourner : activer aussi la double authentification dessus, et sur GitHub et Vercel.
 
 ---
 
@@ -177,8 +214,14 @@ CONTACT_EMAIL_TO=roscabangoulou@gmail.com
 # Adresse d'expéditeur (utilisez onboarding@resend.dev en mode test, ou votre domaine vérifié)
 CONTACT_EMAIL_FROM=onboarding@resend.dev
 
-# Base Postgres des avis clients (ajoutée automatiquement par Vercel avec Neon)
-DATABASE_URL=postgres://utilisateur:motdepasse@hote/base?sslmode=require
+# Supabase : base de données et connexion admin (voir section 6)
+DATABASE_URL=postgresql://postgres.xxxx:motdepasse@aws-0-region.pooler.supabase.com:6543/postgres
+SUPABASE_URL=https://xxxx.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxx
+ADMIN_EMAIL=vous@exemple.com
+
+# Adresse de l'espace admin : au moins 12 lettres minuscules ou chiffres, au hasard
+NEXT_PUBLIC_ADMIN_SLUG=
 
 # Numéro WhatsApp (format international sans le +)
 NEXT_PUBLIC_WHATSAPP_NUMBER=242065147072

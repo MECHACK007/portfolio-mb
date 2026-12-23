@@ -1,13 +1,16 @@
 import Link from "next/link";
 import LegalPage from "@/app/components/ui/LegalPage";
-import { CONTACT_EMAIL, whatsappUrl } from "@/app/lib/contact";
+import { whatsappUrl } from "@/app/lib/contact";
+import { getSite } from "@/app/lib/content";
 
 export const metadata = {
   title: "Mentions légales — Rosca",
   description: "Éditeur, hébergeur et propriété intellectuelle du portfolio de Rosca MB.",
 };
 
-export default function MentionsLegalesPage() {
+export default async function MentionsLegalesPage() {
+  const { settings } = await getSite();
+
   return (
     <LegalPage
       crumb="Mentions légales"
@@ -28,10 +31,10 @@ export default function MentionsLegalesPage() {
                 Congo, qui est aussi responsable de la publication.
               </p>
               <p>
-                Email : <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                Email : <a href={`mailto:${settings.email}`}>{settings.email}</a>
                 <br />
                 Téléphone :{" "}
-                <a href={whatsappUrl("Bonjour Rosca,")} target="_blank" rel="noopener noreferrer">
+                <a href={whatsappUrl(settings.whatsapp, "Bonjour Rosca,")} target="_blank" rel="noopener noreferrer">
                   WhatsApp
                 </a>
               </p>

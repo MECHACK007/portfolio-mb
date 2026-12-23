@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Cpu, ExternalLink, Rocket } from "lucide-react";
-import { getProjectBySlug, projects } from "@/app/lib/projects";
+import { ArrowLeft, ArrowUpRight, CodeXml, Cpu, ExternalLink, Rocket } from "lucide-react";
+import { getSite } from "@/app/lib/content";
 import { cn } from "@/app/lib/cn";
 import { keepWords } from "@/app/lib/text";
 import FinalCTA from "@/app/components/sections/FinalCTA";
@@ -18,14 +18,15 @@ type PageProps = {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export async function generateStaticParams() {
+  const { projects } = await getSite();
   return projects.map((project) => ({
     slug: project.slug,
   }));
 }
 
 export async function generateMetadata({ params }: PageProps) {
-  const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const [{ slug }, { projects }] = await Promise.all([params, getSite()]);
+  const project = projects.find((item) => item.slug === slug);
 
   if (!project) {
     return {
@@ -40,26 +41,24 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 export default async function ProjectDetailPage({ params }: PageProps) {
-  const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const [{ slug }, { projects }] = await Promise.all([params, getSite()]);
+  const project = projects.find((item) => item.slug === slug);
 
   if (!project) {
     notFound();
   }
 
-  const { specs } = project;
   const position = projects.findIndex((p) => p.slug === project.slug);
   const nextProject = projects[(position + 1) % projects.length];
-  const liveUrl = project.url || specs.liveUrl;
 
-  const specRows: [string, string][] = [
-    ["Auteur", specs.author],
-    ["Version", specs.version],
-    ["Hébergement", specs.isHosted ? "Oui (En Ligne)" : "Non (Démo/Local)"],
-    ["Domaine", specs.category],
-    ["Année", specs.year],
-    ["Statut", specs.statusText],
-  ];
+  const specRows = [
+    ["Auteur", project.author],
+    ["Version", project.version],
+    ["Hébergement", project.isHosted ? "Oui (En Ligne)" : "Non (Démo/Local)"],
+    ["Domaine", project.category],
+    ["Année", project.year],
+    ["Statut", project.statusText],
+  ].filter(([, value]) => value);
 
   return (
     <>
@@ -81,9 +80,11 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               Retour à la liste des réalisations
             </Link>
             <div className="flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.18em]">
-              <span className="rounded-full border border-bone/15 px-3 py-1.5 text-ember">{specs.category}</span>
-              <span className="rounded-full border border-bone/15 px-3 py-1.5 text-bone/80">{specs.year}</span>
-              <span className="rounded-full border border-bone/15 px-3 py-1.5 text-bone/80">{specs.version}</span>
+              <span className="rounded-full border border-bone/15 px-3 py-1.5 text-ember">{project.category}</span>
+              <span className="rounded-full border border-bone/15 px-3 py-1.5 text-bone/80">{project.year}</span>
+              {project.version && (
+                <span className="rounded-full border border-bone/15 px-3 py-1.5 text-bone/80">{project.version}</span>
+              )}
             </div>
           </FadeIn>
 
@@ -115,13 +116,13 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 <span className="h-3 w-3 rounded-full bg-[#28C840]" />
               </div>
               <span className="max-w-[60%] truncate rounded-full bg-ink px-4 py-1 font-mono text-xs text-smoke">
-                {specs.isHosted ? `https://${project.domain}` : project.domain}
+                {project.isHosted && project.url ? project.url.replace(/\/$/, "") : project.domain}
               </span>
               <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-smoke sm:inline">
                 Aperçu interactif
               </span>
             </div>
-            <ParallaxImage src={project.image} title={project.title} preload sizes="(min-width: 1472px) 1400px, 100vw" />
+            <ParallaxImage image={project.image} title={project.title} preload sizes="(min-width: 1472px) 1400px, 100vw" />
           </div>
         </FadeIn>
       </section>
@@ -164,33 +165,37 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               </div>
             )}
 
-            <div>
-              <SectionLabel index="03">Fonctionnalités clés</SectionLabel>
-              <ol className="mt-8 border-t border-bone/10">
-                {specs.features.map((feature, i) => (
-                  <li key={feature} className="group/feature flex items-baseline gap-6 border-b border-bone/10 py-6">
-                    <span className="font-mono text-xs text-ember">{pad(i + 1)}</span>
-                    <span className="font-display text-[clamp(1.25rem,2.2vw,1.9rem)] font-semibold leading-tight tracking-[-0.03em] transition-transform duration-500 ease-expo group-hover/feature:translate-x-2">
-                      {feature}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            {project.features.length > 0 && (
+              <div>
+                <SectionLabel index="03">Fonctionnalités clés</SectionLabel>
+                <ol className="mt-8 border-t border-bone/10">
+                  {project.features.map((feature, i) => (
+                    <li key={feature} className="group/feature flex items-baseline gap-6 border-b border-bone/10 py-6">
+                      <span className="font-mono text-xs text-ember">{pad(i + 1)}</span>
+                      <span className="font-display text-[clamp(1.25rem,2.2vw,1.9rem)] font-semibold leading-tight tracking-[-0.03em] transition-transform duration-500 ease-expo group-hover/feature:translate-x-2">
+                        {feature}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
 
-            <div>
-              <SectionLabel index="04">Technologies &amp; Outils</SectionLabel>
-              <ul className="mt-8 flex flex-wrap gap-3">
-                {specs.techStack.map((tech) => (
-                  <li
-                    key={tech}
-                    className="rounded-full border border-bone/15 px-5 py-2.5 font-display text-lg font-medium tracking-tight transition-colors duration-300 hover:border-ember hover:text-ember"
-                  >
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {project.techStack.length > 0 && (
+              <div>
+                <SectionLabel index="04">Technologies &amp; Outils</SectionLabel>
+                <ul className="mt-8 flex flex-wrap gap-3">
+                  {project.techStack.map((tech) => (
+                    <li
+                      key={tech}
+                      className="rounded-full border border-bone/15 px-5 py-2.5 font-display text-lg font-medium tracking-tight transition-colors duration-300 hover:border-ember hover:text-ember"
+                    >
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           <aside className="lg:col-span-4">
@@ -202,14 +207,14 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     <span
                       className={cn(
                         "absolute inline-flex h-full w-full animate-ping rounded-full opacity-75",
-                        specs.isHosted ? "bg-emerald-400" : "bg-amber-400"
+                        project.isHosted ? "bg-emerald-400" : "bg-amber-400"
                       )}
                     />
                     <span
-                      className={cn("relative h-2.5 w-2.5 rounded-full", specs.isHosted ? "bg-emerald-400" : "bg-amber-400")}
+                      className={cn("relative h-2.5 w-2.5 rounded-full", project.isHosted ? "bg-emerald-400" : "bg-amber-400")}
                     />
                   </span>
-                  {specs.isHosted ? "Hébergé & En Ligne" : "Local / Non Hébergé"}
+                  {project.isHosted ? "Hébergé & En Ligne" : "Local / Non Hébergé"}
                 </span>
               </div>
 
@@ -224,9 +229,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               </dl>
 
               <div className="mt-8 space-y-3">
-                {liveUrl ? (
+                {project.url ? (
                   <a
-                    href={liveUrl}
+                    href={project.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="group flex w-full items-center justify-between gap-4 rounded-full bg-ember py-2 pl-6 pr-2 font-semibold text-ink transition-colors duration-500 hover:bg-bone"
@@ -240,6 +245,19 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                   <p className="rounded-2xl border border-dashed border-bone/15 px-4 py-3 text-center text-xs text-smoke">
                     Projet hébergé en environnement privé ou local
                   </p>
+                )}
+                {project.githubUrl && (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex w-full items-center justify-between gap-4 rounded-full border border-bone/20 py-2 pl-6 pr-2 font-semibold transition-colors duration-500 hover:border-ember hover:text-ember"
+                  >
+                    <RollText>Voir le code</RollText>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-bone">
+                      <CodeXml className="h-4 w-4" />
+                    </span>
+                  </a>
                 )}
                 <Link
                   href="/contact"
@@ -256,37 +274,39 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="container-x pb-24 sm:pb-32">
-        <Link
-          href={`/portfolio/${nextProject.slug}`}
-          data-cursor="view"
-          data-cursor-label="Suivant"
-          className="group relative block overflow-hidden rounded-[2rem] border border-bone/10"
-        >
-          <div className="absolute inset-0 opacity-30 transition-opacity duration-700 group-hover:opacity-60">
-            <ProjectImage
-              src={nextProject.image}
-              title={nextProject.title}
-              fill
-              sizes="100vw"
-              className="object-cover object-top transition-transform duration-[1.4s] ease-expo group-hover:scale-105"
-            />
-          </div>
-          <div className="absolute inset-0 bg-linear-to-r from-ink via-ink/85 to-ink/30" />
-          <div className="relative flex flex-col gap-8 p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-smoke">Projet suivant</p>
-              <p className="mt-4 font-display text-[clamp(2.4rem,6vw,6rem)] font-bold leading-[0.9] tracking-[-0.05em] transition-colors duration-500 group-hover:text-ember">
-                {keepWords(nextProject.title)}
-              </p>
-              <p className="mt-3 text-smoke">{nextProject.subtitle}</p>
+      {nextProject.slug !== project.slug && (
+        <section className="container-x pb-24 sm:pb-32">
+          <Link
+            href={`/portfolio/${nextProject.slug}`}
+            data-cursor="view"
+            data-cursor-label="Suivant"
+            className="group relative block overflow-hidden rounded-[2rem] border border-bone/10"
+          >
+            <div className="absolute inset-0 opacity-30 transition-opacity duration-700 group-hover:opacity-60">
+              <ProjectImage
+                image={nextProject.image}
+                title={nextProject.title}
+                fill
+                sizes="100vw"
+                className="object-cover transition-transform duration-[1.4s] ease-expo group-hover:scale-105"
+              />
             </div>
-            <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-ember text-ink transition-transform duration-700 ease-expo group-hover:rotate-45 sm:h-28 sm:w-28">
-              <ArrowUpRight className="h-8 w-8" />
-            </span>
-          </div>
-        </Link>
-      </section>
+            <div className="absolute inset-0 bg-linear-to-r from-ink via-ink/85 to-ink/30" />
+            <div className="relative flex flex-col gap-8 p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-smoke">Projet suivant</p>
+                <p className="mt-4 font-display text-[clamp(2.4rem,6vw,6rem)] font-bold leading-[0.9] tracking-[-0.05em] transition-colors duration-500 group-hover:text-ember">
+                  {keepWords(nextProject.title)}
+                </p>
+                <p className="mt-3 text-smoke">{nextProject.subtitle}</p>
+              </div>
+              <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-ember text-ink transition-transform duration-700 ease-expo group-hover:rotate-45 sm:h-28 sm:w-28">
+                <ArrowUpRight className="h-8 w-8" />
+              </span>
+            </div>
+          </Link>
+        </section>
+      )}
 
       <FinalCTA />
     </>

@@ -16,7 +16,6 @@ import {
   GitBranch,
   Package,
   PenTool,
-  RotateCcw,
   Send,
   Server,
   Smartphone,
@@ -28,67 +27,50 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/app/lib/cn";
 import { EASE_EXPO, FadeIn, RevealLines } from "@/app/components/ui/Reveal";
 import SectionLabel from "@/app/components/ui/SectionLabel";
+import type { Technology } from "@/app/lib/content/schema";
+import { toolCategories, type ToolCategory } from "@/app/lib/content/tools";
+import { ACCENT, titleLines, type SectionProps } from "@/app/lib/text";
 
-type StackCategory = {
-  id: string;
-  name: string;
-  icon: LucideIcon;
-  items: { name: string; icon: LucideIcon }[];
-};
+type StackCategory = { id: ToolCategory; name: string; icon: LucideIcon; items: { name: string; icon: LucideIcon }[] };
 
-const stackCategories: StackCategory[] = [
-  {
-    id: "frontend",
-    name: "Frontend Web",
-    icon: CodeXml,
-    items: [
-      { name: "React 19", icon: Atom },
-      { name: "JavaScript", icon: CodeXml },
-      { name: "TypeScript", icon: FileCode },
-      { name: "Tailwind CSS v4", icon: Feather },
-      { name: "Framer Motion", icon: Sparkles },
-    ],
-  },
-  {
-    id: "mobile",
-    name: "Mobile & Cross-Platform",
-    icon: Smartphone,
-    items: [
-      { name: "Flutter & Dart", icon: Smartphone },
-      { name: "Firebase", icon: Flame },
-    ],
-  },
-  {
-    id: "backend",
-    name: "Backend & Cloud",
-    icon: Server,
-    items: [
-      { name: "Node.js & Express", icon: CodeXml },
-      { name: "REST APIs", icon: RotateCcw },
-      { name: "PHP", icon: CodeXml },
-      { name: "MySQL & PostgreSQL", icon: Database },
-      { name: "Supabase", icon: Database },
-      { name: "Docker", icon: Package },
-    ],
-  },
-  {
-    id: "ai-tools",
-    name: "IA & Tools",
-    icon: Wrench,
-    items: [
-      { name: "OpenAI API & Agents", icon: Cpu },
-      { name: "Claude", icon: Sparkles },
-      { name: "Agentic AI", icon: Bot },
-      { name: "Figma", icon: PenTool },
-      { name: "Git & GitHub", icon: GitBranch },
-      { name: "Vercel & Cloud", icon: Cloud },
-      { name: "Postman", icon: Send },
-    ],
-  },
+const categoryIcons: Record<ToolCategory, LucideIcon> = { web: CodeXml, mobile: Smartphone, backend: Server, ia: Wrench };
+
+/** Icône reconnue d'après le nom ; à défaut, celle de la catégorie. */
+const toolIcons: [RegExp, LucideIcon][] = [
+  [/react|next/i, Atom],
+  [/typescript/i, FileCode],
+  [/tailwind|css/i, Feather],
+  [/motion|claude/i, Sparkles],
+  [/firebase/i, Flame],
+  [/sql|mongo|supabase/i, Database],
+  [/docker/i, Package],
+  [/api/i, Send],
+  [/agent/i, Bot],
+  [/openai|gpt/i, Cpu],
+  [/figma/i, PenTool],
+  [/git/i, GitBranch],
+  [/vercel|cloud/i, Cloud],
 ];
 
+function groupByCategory(technologies: TerminalTool[]): StackCategory[] {
+  return toolCategories
+    .map(({ id, name }) => ({
+      id,
+      name,
+      icon: categoryIcons[id],
+      items: technologies
+        .filter((item) => item.category === id)
+        .map((item) => ({
+          name: item.name,
+          icon: toolIcons.find(([pattern]) => pattern.test(item.name))?.[1] ?? categoryIcons[id],
+        })),
+    }))
+    .filter((category) => category.items.length > 0);
+}
+
+type TerminalTool = Pick<Technology, "name" | "category">;
+
 const FULL_COMMAND = "rosca --show-stack --format json";
-const totalTools = stackCategories.reduce((sum, category) => sum + category.items.length, 0);
 
 const listVariants: Variants = {
   hidden: {},
@@ -100,7 +82,13 @@ const blockVariants: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_EXPO } },
 };
 
-export default function TechStackTerminal({ index = "05" }: { index?: string }) {
+export default function TechStackTerminal({
+  index,
+  label,
+  title,
+  technologies,
+}: SectionProps & { technologies: TerminalTool[] }) {
+  const stackCategories = groupByCategory(technologies);
   const [activeTab, setActiveTab] = useState<string>("all");
   const [copied, setCopied] = useState(false);
   const [typed, setTyped] = useState("");
@@ -144,22 +132,17 @@ export default function TechStackTerminal({ index = "05" }: { index?: string }) 
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
             <SectionLabel index={index} tone="light">
-              Stack &amp; Outils
+              {label}
             </SectionLabel>
             <RevealLines
               as="h2"
               className="mt-8 text-[clamp(2.4rem,4.6vw,4.8rem)] font-bold leading-[0.9] tracking-[-0.05em]"
-              lines={[
-                "Terminal &",
-                <span key="accent" className="font-serif font-normal italic tracking-[-0.02em] text-rust">
-                  technologies.
-                </span>,
-              ]}
+              lines={titleLines(title, `${ACCENT} text-rust`)}
             />
 
             <div className="mt-10 grid grid-cols-2 border-y border-ink/15">
               <div className="border-r border-ink/15 py-5 pr-4">
-                <p className="font-display text-5xl font-bold tracking-[-0.06em]">{totalTools}</p>
+                <p className="font-display text-5xl font-bold tracking-[-0.06em]">{technologies.length}</p>
                 <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-stone">Outils</p>
               </div>
               <div className="py-5 pl-5">

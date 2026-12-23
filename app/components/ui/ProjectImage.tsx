@@ -3,25 +3,29 @@
 import Image, { type ImageProps } from "next/image";
 import { useState } from "react";
 import { cn } from "@/app/lib/cn";
+import type { SiteImage } from "@/app/lib/content/schema";
 
-type Props = Omit<ImageProps, "alt"> & {
+type Props = Omit<ImageProps, "alt" | "src" | "placeholder" | "blurDataURL"> & {
+  image: SiteImage | null;
   title: string;
   alt?: string;
 };
 
 /** next/image that degrades to a branded poster when the screenshot is missing. */
-export default function ProjectImage({ title, alt, className, ...props }: Props) {
+export default function ProjectImage({ image, title, alt, className, style, ...props }: Props) {
   const [failed, setFailed] = useState(false);
 
-  if (failed || !props.src) {
+  if (failed || !image) {
     return <ProjectPoster title={title} />;
   }
 
   return (
     <Image
       {...props}
-      // Static imports carry a tiny blurred preview; show it while the real file downloads.
-      placeholder={props.placeholder ?? (typeof props.src === "object" ? "blur" : "empty")}
+      src={image.src}
+      placeholder="blur"
+      blurDataURL={image.blur}
+      style={{ objectPosition: `${image.x}% ${image.y}%`, ...style }}
       alt={alt ?? title}
       className={className}
       onError={() => setFailed(true)}

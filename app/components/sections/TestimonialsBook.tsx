@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/app/lib/cn";
 import type { Review } from "@/app/lib/reviews";
+import { titleLines, type SectionProps } from "@/app/lib/text";
 import Magnetic from "@/app/components/ui/Magnetic";
 import RollText from "@/app/components/ui/RollText";
 import { EASE_EXPO, RevealLines } from "@/app/components/ui/Reveal";
@@ -39,7 +40,7 @@ const wordVariants: Variants = {
   exit: { opacity: 0, y: -10, transition: { duration: 0.25 } },
 };
 
-export default function TestimonialsBook({ index = "06", items: list }: { index?: string; items: Review[] }) {
+export default function TestimonialsBook({ index, label, title, items: list }: SectionProps & { items: Review[] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -67,16 +68,11 @@ export default function TestimonialsBook({ index = "06", items: list }: { index?
       <div className="container-x relative">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <div>
-            <SectionLabel index={index}>Avis &amp; Témoignages</SectionLabel>
+            <SectionLabel index={index}>{label}</SectionLabel>
             <RevealLines
               as="h2"
               className="mt-8 text-[clamp(2.4rem,5.6vw,5.6rem)] font-bold leading-[0.92] tracking-[-0.05em]"
-              lines={[
-                "Ce que mes",
-                <span key="accent" className="font-serif font-normal italic tracking-[-0.02em] text-ember">
-                  clients expriment.
-                </span>,
-              ]}
+              lines={titleLines(title)}
             />
           </div>
         </div>
